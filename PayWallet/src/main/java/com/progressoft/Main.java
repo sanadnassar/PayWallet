@@ -1,4 +1,4 @@
-package org.example;
+package com.progressoft;
 
 public class Main {
     public static void main(String[] args) {
