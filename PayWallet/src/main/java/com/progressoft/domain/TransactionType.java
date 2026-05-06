@@ -1,4 +1,7 @@
 package com.progressoft.domain;
 
-public class TransactionType {
+public enum TransactionType {
+    DEPOSIT,
+    WITHDRAWAL,
+    TRANSFER
 }

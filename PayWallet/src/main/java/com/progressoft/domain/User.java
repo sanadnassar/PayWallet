@@ -1,7 +1,7 @@
 package com.progressoft.domain;
 
 public class User {
-    private int id;
+    private final int id;
     private String username;
     private String email;
     private String passwordHash;

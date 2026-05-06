@@ -1,4 +1,7 @@
 package com.progressoft.domain;
 
-public class TransactionStatus {
+public enum TransactionStatus {
+    PENDING,
+    COMPLETED,
+    FAILED
 }
