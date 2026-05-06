@@ -26,7 +26,9 @@ CREATE TABLE transaction(
     status VARCHAR(20) NOT NULL,
     created_at TIMESTAMP NOT NULL,
     PRIMARY KEY (id),
-    FOREIGN KEY ()
+
+    FOREIGN KEY (from_wallet_id) REFERENCES wallet(id),
+    FOREIGN KEY (to_wallet_id) REFERENCES wallet(id),
 
     CONSTRAINT check_transfer_wallets
     CHECK (
