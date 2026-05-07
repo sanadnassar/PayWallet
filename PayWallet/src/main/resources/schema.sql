@@ -1,6 +1,6 @@
 CREATE TABLE users
 (
-    id INT NOT NULL,
+    id BIGINT,
     username VARCHAR(255) UNIQUE NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
@@ -9,8 +9,8 @@ CREATE TABLE users
 );
 
 CREATE TABLE wallets(
-    id INT NOT NULL,
-    user_id INT NOT NULL,
+    id BIGINT,
+    user_id BIGINT NOT NULL,
     balance DECIMAL(19,4) NOT NULL,
     currency CHAR(3) NOT NULL,
     created_at TIMESTAMP NOT NULL,
@@ -20,9 +20,9 @@ CREATE TABLE wallets(
 
 
 CREATE TABLE transactions(
-    id INT NOT NULL,
-    from_wallet_id INT,
-    to_wallet_id INT,
+    id BIGINT,
+    from_wallet_id BIGINT,
+    to_wallet_id BIGINT,
     amount DECIMAL(19,4) NOT NULL,
     type VARCHAR(20) NOT NULL,
     status VARCHAR(20) NOT NULL,
