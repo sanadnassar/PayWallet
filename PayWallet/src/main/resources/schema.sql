@@ -1,4 +1,5 @@
-CREATE TABLE user(
+CREATE TABLE users
+(
     id INT UNIQUE NOT NULL,
     username VARCHAR(255) UNIQUE NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
@@ -7,17 +8,17 @@ CREATE TABLE user(
     PRIMARY KEY (id)
 );
 
-CREATE TABLE wallet(
+CREATE TABLE wallets(
     id INT UNIQUE NOT NULL,
     user_id INT NOT NULL,
     balance DECIMAL(19,4) NOT NULL,
     currency CHAR(3) NOT NULL,
     created_at TIMESTAMP NOT NULL,
     PRIMARY KEY (id),
-    FOREIGN KEY (user_id) REFERENCES user(id)
+    FOREIGN KEY (user_id) REFERENCES users (id)
 );
 
-CREATE TABLE transaction(
+CREATE TABLE transactions(
     id INT UNIQUE NOT NULL,
     from_wallet_id INT,
     to_wallet_id INT,
@@ -27,8 +28,8 @@ CREATE TABLE transaction(
     created_at TIMESTAMP NOT NULL,
     PRIMARY KEY (id),
 
-    FOREIGN KEY (from_wallet_id) REFERENCES wallet(id),
-    FOREIGN KEY (to_wallet_id) REFERENCES wallet(id),
+    FOREIGN KEY (from_wallet_id) REFERENCES wallets(id),
+    FOREIGN KEY (to_wallet_id) REFERENCES wallets(id),
 
     CONSTRAINT check_transfer_wallets
     CHECK (
