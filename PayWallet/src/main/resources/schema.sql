@@ -18,7 +18,6 @@ CREATE TABLE wallets(
     FOREIGN KEY (user_id) REFERENCES users (id)
 );
 
-.
 
 CREATE TABLE transactions(
     id INT NOT NULL,
