@@ -11,14 +11,14 @@ public class Transaction {
     private TransactionStatus status;
     private final LocalDateTime createdAt;
 
-    private Transaction(Builder builder) {
-        this.id = builder.id;
-        this.fromWalletId = builder.fromWalletId;
-        this.toWalletId = builder.toWalletId;
-        this.amount = builder.amount;
-        this.type = builder.type;
-        this.status = builder.status;
-        this.createdAt = builder.createdAt;
+    private Transaction(TransactionBuilder transactionBuilder) {
+        this.id = transactionBuilder.id;
+        this.fromWalletId = transactionBuilder.fromWalletId;
+        this.toWalletId = transactionBuilder.toWalletId;
+        this.amount = transactionBuilder.amount;
+        this.type = transactionBuilder.type;
+        this.status = transactionBuilder.status;
+        this.createdAt = transactionBuilder.createdAt;
     }
 
     public int getId() {
@@ -53,11 +53,11 @@ public class Transaction {
         this.status = status;
     }
 
-    public static Builder builder() {
-        return new Builder();
+    public static TransactionBuilder builder() {
+        return new TransactionBuilder();
     }
 
-    public static class Builder {
+    public static class TransactionBuilder {
         private int id;
         private int fromWalletId;
         private int toWalletId;
@@ -66,34 +66,34 @@ public class Transaction {
         private TransactionStatus status;
         private LocalDateTime createdAt;
 
-        public Builder id(int id) {
+        public TransactionBuilder id(int id) {
             this.id = id;
             return this;
         }
-        public Builder fromWalletId(int fromWalletId) {
+        public TransactionBuilder fromWalletId(int fromWalletId) {
             this.fromWalletId = fromWalletId;
             return this;
         }
-        public Builder toWalletId(int toWalletId) {
+        public TransactionBuilder toWalletId(int toWalletId) {
             this.toWalletId = toWalletId;
             return this;
         }
-        public Builder amount(BigDecimal amount) {
+        public TransactionBuilder amount(BigDecimal amount) {
             this.amount = amount;
             return this;
         }
 
-        public Builder type(TransactionType type) {
+        public TransactionBuilder type(TransactionType type) {
             this.type = type;
             return this;
         }
 
-        public Builder status(TransactionStatus status) {
+        public TransactionBuilder status(TransactionStatus status) {
             this.status = status;
             return this;
         }
 
-        public Builder createdAt(LocalDateTime createdAt) {
+        public TransactionBuilder createdAt(LocalDateTime createdAt) {
             this.createdAt = createdAt;
             return this;
         }
