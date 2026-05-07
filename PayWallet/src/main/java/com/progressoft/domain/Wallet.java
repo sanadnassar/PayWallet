@@ -3,16 +3,16 @@ package com.progressoft.domain;
 import java.math.BigDecimal;
 
 public class Wallet {
-    private int id;
-    private int userId;
-    private BigDecimal balance;
-    private String currency;
+    private final int id;
+    private final int userId;
+    private final BigDecimal balance;
+    private final String currency;
 
-    public Wallet(int ID, int UserID, BigDecimal Balance, String Currency) {
-        this.id = ID;
-        this.userId = UserID;
-        this.balance = Balance;
-        this.currency = Currency;
+    public Wallet(int id, int userId, BigDecimal balance, String currency) {
+        this.id = id;
+        this.userId = userId;
+        this.balance = balance;
+        this.currency = currency;
     }
 
     public int getId() {
