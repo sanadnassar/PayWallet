@@ -28,14 +28,7 @@ CREATE TABLE transactions(
     status VARCHAR(20) NOT NULL,
     created_at TIMESTAMP NOT NULL,
     PRIMARY KEY (id),
-
     FOREIGN KEY (from_wallet_id) REFERENCES wallets(id),
     FOREIGN KEY (to_wallet_id) REFERENCES wallets(id),
-
-    CONSTRAINT check_transfer_wallets
-    CHECK (
-        (type <> 'TRANSFER') OR
-        (from_wallet_id IS NOT NULL AND to_wallet_id IS NOT NULL)
-    )
 );
 
