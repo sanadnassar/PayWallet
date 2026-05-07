@@ -1,6 +1,5 @@
-CREATE TABLE users
-(
-    id BIGINT,
+CREATE TABLE users(
+    id BIGSERIAL,
     username VARCHAR(255) UNIQUE NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
@@ -9,7 +8,7 @@ CREATE TABLE users
 );
 
 CREATE TABLE wallets(
-    id BIGINT,
+    id BIGSERIAL,
     user_id BIGINT NOT NULL,
     balance DECIMAL(19,4) NOT NULL,
     currency CHAR(3) NOT NULL,
@@ -20,7 +19,7 @@ CREATE TABLE wallets(
 
 
 CREATE TABLE transactions(
-    id BIGINT,
+    id BIGSERIAL,
     from_wallet_id BIGINT,
     to_wallet_id BIGINT,
     amount DECIMAL(19,4) NOT NULL,
@@ -29,6 +28,6 @@ CREATE TABLE transactions(
     created_at TIMESTAMP NOT NULL,
     PRIMARY KEY (id),
     FOREIGN KEY (from_wallet_id) REFERENCES wallets(id),
-    FOREIGN KEY (to_wallet_id) REFERENCES wallets(id),
+    FOREIGN KEY (to_wallet_id) REFERENCES wallets(id)
 );
 
