@@ -6,9 +6,9 @@ public final class Money {
     private final BigDecimal amount;
     private final String currency;
 
-    public Money(BigDecimal Amount, String Currency) {
-        this.amount = Amount;
-        this.currency = Currency;
+    public Money(BigDecimal amount, String currency) {
+        this.amount = amount;
+        this.currency = currency;
     }
 
     public BigDecimal getAmount() {
