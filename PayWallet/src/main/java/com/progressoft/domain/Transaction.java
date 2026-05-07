@@ -10,14 +10,14 @@ public class Transaction {
     private TransactionStatus status;
     private final LocalDateTime createdAt;
 
-    public Transaction(int id, int fromWalletId, int toWalletId, double amount, TransactionType type, TransactionStatus status, LocalDateTime createdAt) {
-        this.id = id;
-        this.fromWalletId = fromWalletId;
-        this.toWalletId = toWalletId;
-        this.amount = amount;
-        this.type = type;
-        this.status = status;
-        this.createdAt = createdAt;
+    private Transaction(Builder builder) {
+        this.id = builder.id;
+        this.fromWalletId = builder.fromWalletId;
+        this.toWalletId = builder.toWalletId;
+        this.amount = builder.amount;
+        this.type = builder.type;
+        this.status = builder.status;
+        this.createdAt = builder.createdAt;
     }
 
     public int getId() {
@@ -50,5 +50,55 @@ public class Transaction {
 
     public void setStatus(TransactionStatus status) {
         this.status = status;
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static class Builder {
+        private int id;
+        private int fromWalletId;
+        private int toWalletId;
+        private double amount;
+        private TransactionType type;
+        private TransactionStatus status;
+        private LocalDateTime createdAt;
+
+        public Builder id(int id) {
+            this.id = id;
+            return this;
+        }
+        public Builder fromWalletId(int fromWalletId) {
+            this.fromWalletId = fromWalletId;
+            return this;
+        }
+        public Builder toWalletId(int toWalletId) {
+            this.toWalletId = toWalletId;
+            return this;
+        }
+        public Builder amount(double amount) {
+            this.amount = amount;
+            return this;
+        }
+
+        public Builder type(TransactionType type) {
+            this.type = type;
+            return this;
+        }
+
+        public Builder status(TransactionStatus status) {
+            this.status = status;
+            return this;
+        }
+
+        public Builder createdAt(LocalDateTime createdAt) {
+            this.createdAt = createdAt;
+            return this;
+        }
+
+        public Transaction build() {
+            return new Transaction(this);
+        }
     }
 }
