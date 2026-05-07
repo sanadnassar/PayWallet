@@ -25,12 +25,12 @@ public class User {
         return this.email;
     }
 
-    public void setUsername(String newUsername) {
-        this.username = newUsername;
+    public void setUsername(String username) {
+        this.username = username;
     }
 
-    public void setEmail(String newEmail) {
-        this.email = newEmail;
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public void setPasswordHash(String passwordHash) {
