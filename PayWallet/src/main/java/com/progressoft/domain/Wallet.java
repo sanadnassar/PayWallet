@@ -1,12 +1,14 @@
 package com.progressoft.domain;
 
+import java.math.BigDecimal;
+
 public class Wallet {
     private int id;
     private int userId;
-    private double balance;
+    private BigDecimal balance;
     private String currency;
 
-    public Wallet(int ID, int UserID, double Balance, String Currency) {
+    public Wallet(int ID, int UserID, BigDecimal Balance, String Currency) {
         this.id = ID;
         this.userId = UserID;
         this.balance = Balance;
@@ -21,7 +23,7 @@ public class Wallet {
         return this.userId;
     }
 
-    public double getBalance() {
+    public BigDecimal getBalance() {
         return this.balance;
     }
 

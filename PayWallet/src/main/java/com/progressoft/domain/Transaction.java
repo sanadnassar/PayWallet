@@ -1,11 +1,12 @@
 package com.progressoft.domain;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class Transaction {
     private final int id;
     private final int fromWalletId;
     private final int toWalletId;
-    private final double amount;
+    private final BigDecimal amount;
     private final TransactionType type;
     private TransactionStatus status;
     private final LocalDateTime createdAt;
@@ -32,7 +33,7 @@ public class Transaction {
         return this.toWalletId;
     }
 
-    public double getAmount() {
+    public BigDecimal getAmount() {
         return this.amount;
     }
 
@@ -60,7 +61,7 @@ public class Transaction {
         private int id;
         private int fromWalletId;
         private int toWalletId;
-        private double amount;
+        private BigDecimal amount;
         private TransactionType type;
         private TransactionStatus status;
         private LocalDateTime createdAt;
@@ -77,7 +78,7 @@ public class Transaction {
             this.toWalletId = toWalletId;
             return this;
         }
-        public Builder amount(double amount) {
+        public Builder amount(BigDecimal amount) {
             this.amount = amount;
             return this;
         }

@@ -1,15 +1,17 @@
 package com.progressoft.domain;
 
+import java.math.BigDecimal;
+
 public final class Money {
-    private final double amount;
+    private final BigDecimal amount;
     private final String currency;
 
-    public Money(double Amount, String Currency) {
+    public Money(BigDecimal Amount, String Currency) {
         this.amount = Amount;
         this.currency = Currency;
     }
 
-    public double getAmount() {
+    public BigDecimal getAmount() {
         return this.amount;
     }
 
