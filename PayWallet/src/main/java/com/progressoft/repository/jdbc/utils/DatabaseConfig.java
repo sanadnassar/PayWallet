@@ -1,4 +1,4 @@
-package com.progressoft.repository.jdbc;
+package com.progressoft.repository.jdbc.utils;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
