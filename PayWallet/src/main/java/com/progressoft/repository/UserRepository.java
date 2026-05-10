@@ -3,7 +3,7 @@ import com.progressoft.domain.User;
 import java.util.Optional;
 
 public interface UserRepository {
-    void saveUser(User user);
-    Optional<User> findUserById(long id);
-    Optional<User> findUserByUsername(String username);
+    User saveUser(User user);
+    Optional<User> findUserById(User user);
+    Optional<User> findUserByUsername(User user);
 }

@@ -13,12 +13,22 @@ public class User {
         this.passwordHash = passwordHash;
     }
 
+    public long getId() {
+        return this.id;
+    }
+
     public String getUsername() {
         return this.username;
     }
 
     public String getEmail() {
         return this.email;
+    }
+
+    // I had to add this so im able to create user object in UserRepository in save user otherwise i cant access the password
+    // may look into other ways to implement it
+    public String getPasswordHash() {
+        return this.passwordHash;
     }
 
     public void setUsername(String username) {
@@ -33,6 +43,8 @@ public class User {
         this.passwordHash = passwordHash;
     }
 
+    // Had to create the setter in order for the query
+    // user.setId(generatedKeys.getLong(1)) to work
     public void setId(long id) {
         this.id = id;
     }
