@@ -10,7 +10,7 @@ public class DatabaseConfig {
     private static final String password = "mypassword";
 
     private DatabaseConfig() {
-        throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");
+        throw new UnsupportedOperationException("This is a utility class and it does not have a constructor");
     }
 
     public static Connection getConnection() throws SQLException {
