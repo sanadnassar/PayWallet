@@ -43,7 +43,8 @@ public class JdbcUserRepository implements UserRepository {
 
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
-                    User foundUser = new User(rs.getLong("id"), rs.getString("username"), rs.getString("email"), rs.getString("password_hash"));
+                    User foundUser = new User(rs.getString("username"), rs.getString("email"), rs.getString("password_hash"));
+                    foundUser.setId(rs.getLong("id"));
                     return Optional.of(foundUser);
                 }
             }
@@ -63,7 +64,8 @@ public class JdbcUserRepository implements UserRepository {
             pstmt.setString(1, user.getUsername());
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
-                    User foundUser = new User(rs.getLong("id"), rs.getString("username"), rs.getString("email"), rs.getString("password_hash"));
+                    User foundUser = new User(rs.getString("username"), rs.getString("email"), rs.getString("password_hash"));
+                    foundUser.setId(rs.getLong("id"));
                     return Optional.of(foundUser);
                 }
             }
