@@ -48,7 +48,8 @@ public class JdbcWalletRepository implements WalletRepository{
 
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
-                    Wallet foundWallet = new Wallet(rs.getLong("id"), rs.getLong("userId"), rs.getBigDecimal("balance"), rs.getString("currency"));
+                    Wallet foundWallet = new Wallet(rs.getLong("user_id"), rs.getBigDecimal("balance"), rs.getString("currency"));
+                    foundWallet.setId(rs.getLong("id"));
                     return Optional.of(foundWallet);
                 }
             }

@@ -8,8 +8,7 @@ public class Wallet {
     private BigDecimal balance;
     private final String currency;
 
-    public Wallet(long id, long userId, BigDecimal balance, String currency) {
-        this.id = id;
+    public Wallet(long userId, BigDecimal balance, String currency) {
         this.userId = userId;
         this.balance = balance;
         this.currency = currency;

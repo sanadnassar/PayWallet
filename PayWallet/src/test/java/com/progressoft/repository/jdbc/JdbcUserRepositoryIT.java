@@ -31,7 +31,7 @@ class JdbcUserRepositoryIT {
     @Test
     @DisplayName("Test: Save user and check auto-generated ID")
     void saveUserTest() {
-        User user = new User("sanad_test", "test@progressoft.com", "pass");
+        User user = new User("tester", "test@progressoft.com", "pass");
 
         userRepository.saveUser(user);
 
