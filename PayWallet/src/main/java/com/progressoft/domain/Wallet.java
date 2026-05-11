@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 public class Wallet {
     private long id;
     private final long userId;
-    private final BigDecimal balance;
+    private BigDecimal balance;
     private final String currency;
 
     public Wallet(long id, long userId, BigDecimal balance, String currency) {
@@ -33,5 +33,9 @@ public class Wallet {
 
     public void setId(long id) {
         this.id = id;
+    }
+
+    public void setBalance(BigDecimal balance) {
+        this.balance = balance;
     }
 }
