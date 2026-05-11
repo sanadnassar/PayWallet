@@ -3,9 +3,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class Transaction {
-    private final int id;
-    private final int fromWalletId;
-    private final int toWalletId;
+    private final long id;
+    private final long fromWalletId;
+    private final long toWalletId;
     private final BigDecimal amount;
     private final TransactionType type;
     private TransactionStatus status;
@@ -21,15 +21,15 @@ public class Transaction {
         this.createdAt = transactionBuilder.createdAt;
     }
 
-    public int getId() {
+    public long getId() {
         return this.id;
     }
 
-    public int getFromWalletId() {
+    public long getFromWalletId() {
         return this.fromWalletId;
     }
 
-    public int getToWalletId() {
+    public long getToWalletId() {
         return this.toWalletId;
     }
 
@@ -58,23 +58,23 @@ public class Transaction {
     }
 
     public static class TransactionBuilder {
-        private int id;
-        private int fromWalletId;
-        private int toWalletId;
+        private long id;
+        private long fromWalletId;
+        private long toWalletId;
         private BigDecimal amount;
         private TransactionType type;
         private TransactionStatus status;
         private LocalDateTime createdAt;
 
-        public TransactionBuilder id(int id) {
+        public TransactionBuilder id(long id) {
             this.id = id;
             return this;
         }
-        public TransactionBuilder fromWalletId(int fromWalletId) {
+        public TransactionBuilder fromWalletId(long fromWalletId) {
             this.fromWalletId = fromWalletId;
             return this;
         }
-        public TransactionBuilder toWalletId(int toWalletId) {
+        public TransactionBuilder toWalletId(long toWalletId) {
             this.toWalletId = toWalletId;
             return this;
         }
