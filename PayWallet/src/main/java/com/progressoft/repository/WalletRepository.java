@@ -3,7 +3,7 @@ import com.progressoft.domain.Wallet;
 import java.util.Optional;
 
 public interface WalletRepository {
-    void saveWallet(Wallet wallet);
+    Wallet saveWallet(Wallet wallet);
     Optional<Wallet> findWalletbyUserId(long id);
     void updateBalance(long balance);
 }
