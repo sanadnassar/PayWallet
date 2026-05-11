@@ -6,8 +6,7 @@ public class User {
     private String email;
     private String passwordHash;
 
-    public User(long id, String username, String email, String passwordHash) {
-        this.id = id;
+    public User(String username, String email, String passwordHash) {
         this.username = username;
         this.email = email;
         this.passwordHash = passwordHash;
