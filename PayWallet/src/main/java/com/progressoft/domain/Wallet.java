@@ -3,7 +3,7 @@ package com.progressoft.domain;
 import java.math.BigDecimal;
 
 public class Wallet {
-    private final long id;
+    private long id;
     private final long userId;
     private final BigDecimal balance;
     private final String currency;
@@ -29,5 +29,9 @@ public class Wallet {
 
     public String getCurrency() {
         return this.currency;
+    }
+
+    public void setId(long id) {
+        this.id = id;
     }
 }
