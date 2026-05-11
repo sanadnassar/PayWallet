@@ -37,30 +37,42 @@ class JdbcWalletRepositoryIT {
     }
 
     @Test
-    @DisplayName("Test: Save wallet and retrieve it by user ID")
-    void saveAndFindWalletTest() {
+    @DisplayName("Test 1: Save wallet and check auto-generated ID")
+    void saveWalletTest() {
         Wallet wallet = new Wallet(testUser.getId(), new BigDecimal("100.00"), "JOD");
+
         walletRepository.saveWallet(wallet);
+
+        assertNotNull(wallet.getId());
+        assertTrue(wallet.getId() > 0);
+    }
+
+    @Test
+    @DisplayName("Test 2: Retrieve wallet by user ID")
+    void findWalletbyUserIdTest() {
+        Wallet wallet = new Wallet(testUser.getId(), new BigDecimal("250.00"), "JOD");
+        walletRepository.saveWallet(wallet);
+
         Optional<Wallet> found = walletRepository.findWalletbyUserId(wallet);
 
         assertTrue(found.isPresent());
         assertEquals(testUser.getId(), found.get().getUserId());
-
-        assertEquals(0, new BigDecimal("100.00").compareTo(found.get().getBalance()));
+        assertEquals(0, new BigDecimal("250.00").compareTo(found.get().getBalance()));
     }
 
     @Test
-    @DisplayName("Test: Update wallet balance (Increment/Decrement)")
+    @DisplayName("Test 3: Update wallet balance")
     void updateBalanceTest() {
         Wallet wallet = new Wallet(testUser.getId(), new BigDecimal("50.00"), "JOD");
         walletRepository.saveWallet(wallet);
 
-        BigDecimal topUp = new BigDecimal("25.50");
-        walletRepository.updateBalance(wallet, topUp);
+        BigDecimal balance = new BigDecimal("50.00");
+        walletRepository.updateBalance(wallet, balance);
 
         Optional<Wallet> updated = walletRepository.findWalletbyUserId(wallet);
+
         assertTrue(updated.isPresent());
-        assertEquals(0, new BigDecimal("75.50").compareTo(updated.get().getBalance()));
-        assertEquals(0, new BigDecimal("75.50").compareTo(wallet.getBalance()));
+        assertEquals(0, new BigDecimal("100.00").compareTo(updated.get().getBalance()));
+        assertEquals(0, new BigDecimal("100.00").compareTo(wallet.getBalance()));
     }
 }

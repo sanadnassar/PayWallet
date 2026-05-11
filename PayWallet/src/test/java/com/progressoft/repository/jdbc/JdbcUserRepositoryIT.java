@@ -29,7 +29,7 @@ class JdbcUserRepositoryIT {
     }
 
     @Test
-    @DisplayName("Test: Save user and check auto-generated ID")
+    @DisplayName("Test 1: Save user and check auto-generated ID")
     void saveUserTest() {
         User user = new User("tester", "test@progressoft.com", "pass");
 
@@ -40,7 +40,7 @@ class JdbcUserRepositoryIT {
     }
 
     @Test
-    @DisplayName("Test: Retrieve user by ID")
+    @DisplayName("Test 2: Retrieve user by ID")
     void findUserByIdTest() {
         User user = new User("tester", "test@progressoft.com", "pass");
         userRepository.saveUser(user);
@@ -55,7 +55,7 @@ class JdbcUserRepositoryIT {
     }
 
     @Test
-    @DisplayName("Test: Retrieve user by Username")
+    @DisplayName("Test 3: Retrieve user by Username")
     void findUserByUsernameTest() {
         User user = new User("tester", "test@progressoft.com", "pass");
         userRepository.saveUser(user);
