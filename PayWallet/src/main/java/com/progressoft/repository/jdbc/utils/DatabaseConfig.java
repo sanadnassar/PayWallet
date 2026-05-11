@@ -5,7 +5,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class DatabaseConfig {
-    private static final String url = "jdbc:postgresql://localhost:5432/myuser";
+    private static final String url = "jdbc:postgresql://localhost:5432/postgres";
     private static final String username = "myuser";
     private static final String password = "mypassword";
 
