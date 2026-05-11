@@ -5,12 +5,6 @@ import com.progressoft.domain.Transaction; // to use transaction methods
 
 import java.sql.*;
 
-public class JdbcTransactionRepository { // implements TransactionRepository
-    @Override
-    public void saveTransaction(Transaction transaction) {
-        String SQLStatement = "INSERT INTO TRANSACTIONS"
-    }
-
-
+public class JdbcTransactionRepository {
 
 }

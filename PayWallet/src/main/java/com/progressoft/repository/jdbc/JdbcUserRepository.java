@@ -28,7 +28,7 @@ public class JdbcUserRepository implements UserRepository {
             }
             return user;
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to save to database.");
+            throw new RuntimeException("Failed to save user to database.");
         }
     }
 
