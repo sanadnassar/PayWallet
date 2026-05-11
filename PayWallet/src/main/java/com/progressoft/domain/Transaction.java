@@ -3,7 +3,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class Transaction {
-    private final Long id;
+    private Long id;
     private final Long fromWalletId;
     private final Long toWalletId;
     private final BigDecimal amount;
@@ -55,6 +55,10 @@ public class Transaction {
 
     public static TransactionBuilder builder() {
         return new TransactionBuilder();
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public static class TransactionBuilder {
