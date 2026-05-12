@@ -25,11 +25,16 @@ class JdbcTransactionRepositoryIT {
     private Wallet sourceWallet;
     private Wallet targetWallet;
 
+    private Connection connection;
+
     @BeforeEach
     void setUp() throws Exception {
-        transactionRepository = new JdbcTransactionRepository();
-        walletRepository = new JdbcWalletRepository();
-        userRepository = new JdbcUserRepository();
+
+        this.connection = DatabaseConfig.getConnection();
+
+        transactionRepository = new JdbcTransactionRepository(connection);
+        walletRepository = new JdbcWalletRepository(connection);
+        userRepository = new JdbcUserRepository(connection);
 
         try (Connection conn = DatabaseConfig.getConnection();
              Statement stmt = conn.createStatement()) {

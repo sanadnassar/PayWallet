@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.Statement;
 import java.util.Optional;
 
@@ -22,10 +23,15 @@ class JdbcWalletRepositoryIT {
     private UserRepository userRepository;
     private User testUser;
 
+    private Connection connection;
+
     @BeforeEach
     void setUp() throws Exception {
-        walletRepository = new JdbcWalletRepository();
-        userRepository = new JdbcUserRepository();
+
+        this.connection = DatabaseConfig.getConnection();
+
+        walletRepository = new JdbcWalletRepository(connection);
+        userRepository = new JdbcUserRepository(connection);
 
         try (Connection conn = DatabaseConfig.getConnection();
              Statement stmt = conn.createStatement()) {

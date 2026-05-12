@@ -12,13 +12,18 @@ import java.util.List;
 
 public class JdbcTransactionRepository implements TransactionRepository{
 
+    private final Connection connection;
+
+    public JdbcTransactionRepository(Connection connection) {
+        this.connection = connection;
+    }
+
     @Override
     public void saveTransaction(Transaction transaction) {
         String SQLStatement = "INSERT INTO transactions (from_wallet_id, to_wallet_id, amount, type, status, created_at)" +
                 "VALUES (?, ?, ?, ?, ?, ?)";
 
-        try (Connection connection = DatabaseConfig.getConnection();
-             PreparedStatement pstmt = connection.prepareStatement(SQLStatement, Statement.RETURN_GENERATED_KEYS)) {
+        try (PreparedStatement pstmt = connection.prepareStatement(SQLStatement, Statement.RETURN_GENERATED_KEYS)) {
 
             if (transaction.getFromWalletId() != null) {
                 pstmt.setLong(1, transaction.getFromWalletId());
@@ -55,8 +60,7 @@ public class JdbcTransactionRepository implements TransactionRepository{
         String SQLStatement = "SELECT * FROM transactions WHERE from_wallet_id = ? OR to_wallet_id = ? " +
                 "ORDER BY created_at DESC";
 
-        try (Connection connection = DatabaseConfig.getConnection();
-             PreparedStatement pstmt = connection.prepareStatement(SQLStatement)) {
+        try (PreparedStatement pstmt = connection.prepareStatement(SQLStatement)) {
 
             pstmt.setLong(1, wallet.getId());
             pstmt.setLong(2, wallet.getId());

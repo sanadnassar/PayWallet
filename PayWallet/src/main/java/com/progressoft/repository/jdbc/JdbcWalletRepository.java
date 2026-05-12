@@ -12,13 +12,18 @@ import java.time.LocalDateTime;
 
 public class JdbcWalletRepository implements WalletRepository{
 
+    private final Connection connection;
+
+    public JdbcWalletRepository(Connection connection) {
+        this.connection = connection;
+    }
+
     @Override
     public Wallet saveWallet(Wallet wallet) {
         String SQLStatement = "INSERT INTO wallets (user_id, balance, currency, created_at) " +
                 "VALUES (?, ?, ?, ?)";
 
-        try (Connection connection = DatabaseConfig.getConnection()) {
-            PreparedStatement pstmt = connection.prepareStatement(SQLStatement, Statement.RETURN_GENERATED_KEYS);
+        try (PreparedStatement pstmt = connection.prepareStatement(SQLStatement, Statement.RETURN_GENERATED_KEYS);) {
             LocalDateTime time = LocalDateTime.now();
             pstmt.setLong(1, wallet.getUserId());
             pstmt.setBigDecimal(2, wallet.getBalance());
@@ -41,8 +46,7 @@ public class JdbcWalletRepository implements WalletRepository{
     public Optional<Wallet> findWalletbyUserId(Wallet wallet) {
         String SQLStatement = "SELECT * FROM wallets " +
                 "WHERE user_id = ?";
-        try (Connection connection = DatabaseConfig.getConnection();
-             PreparedStatement pstmt = connection.prepareStatement(SQLStatement);) {
+        try (PreparedStatement pstmt = connection.prepareStatement(SQLStatement);) {
 
             pstmt.setLong(1, wallet.getUserId());
 
@@ -62,8 +66,7 @@ public class JdbcWalletRepository implements WalletRepository{
     @Override
     public void updateBalance(Wallet wallet, BigDecimal balance) {
         String SQLStatement = "UPDATE wallets SET balance = balance + ? WHERE id = ?";
-        try (Connection connection = DatabaseConfig.getConnection();
-             PreparedStatement pstmt = connection.prepareStatement(SQLStatement)) {
+        try (PreparedStatement pstmt = connection.prepareStatement(SQLStatement)) {
 
             pstmt.setBigDecimal(1, balance);
             pstmt.setLong(2, wallet.getId());

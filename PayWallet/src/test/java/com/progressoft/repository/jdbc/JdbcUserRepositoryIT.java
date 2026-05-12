@@ -17,10 +17,14 @@ import static org.junit.jupiter.api.Assertions.*;
 class JdbcUserRepositoryIT {
 
     private UserRepository userRepository;
+    private Connection connection;
 
     @BeforeEach
     void setUp() throws Exception {
-        userRepository = new JdbcUserRepository();
+
+        this.connection = DatabaseConfig.getConnection();
+
+        userRepository = new JdbcUserRepository(connection);
 
         try (Connection conn = DatabaseConfig.getConnection();
              Statement stmt = conn.createStatement()) {
