@@ -1,3 +1,7 @@
+DROP TABLE IF EXISTS transactions;
+DROP TABLE IF EXISTS wallets;
+DROP TABLE IF EXISTS users;
+
 CREATE TABLE users(
     id BIGSERIAL,
     username VARCHAR(255) UNIQUE NOT NULL,
