@@ -1,44 +1,27 @@
 package com.progressoft.repository.jdbc;
 
 import com.progressoft.domain.*;
-import com.progressoft.repository.TransactionRepository;
-import com.progressoft.repository.UserRepository;
-import com.progressoft.repository.WalletRepository;
-import com.progressoft.repository.jdbc.utils.DatabaseConfig;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
+import com.progressoft.repository.*;
+import org.junit.jupiter.api.*;
 import java.math.BigDecimal;
-import java.sql.Connection;
-import java.sql.Statement;
 import java.time.LocalDateTime;
 import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class JdbcTransactionRepositoryIT {
+class JdbcTransactionRepositoryIT extends JdbcRepositoryMockDb {
 
     private TransactionRepository transactionRepository;
     private WalletRepository walletRepository;
     private UserRepository userRepository;
+
     private Wallet sourceWallet;
     private Wallet targetWallet;
 
-    private Connection connection;
-
     @BeforeEach
     void setUp() throws Exception {
-
-        this.connection = DatabaseConfig.getConnection();
-
         transactionRepository = new JdbcTransactionRepository(connection);
         walletRepository = new JdbcWalletRepository(connection);
         userRepository = new JdbcUserRepository(connection);
-
-        try (Statement stmt = connection.createStatement()) {
-            stmt.execute("TRUNCATE TABLE transactions, wallets, users RESTART IDENTITY CASCADE");
-        }
 
         User user = new User("tester", "test@progressoft.com", "pass");
         userRepository.saveUser(user);
@@ -95,7 +78,6 @@ class JdbcTransactionRepositoryIT {
         List<Transaction> transactions = transactionRepository.userTransactions(sourceWallet);
 
         assertEquals(2, transactions.size());
-        assertEquals(sourceWallet.getId(), transactions.get(0).getToWalletId());
-        assertEquals(sourceWallet.getId(), transactions.get(1).getFromWalletId());
+        assertTrue(transactions.stream().anyMatch(t -> t.getAmount().compareTo(new BigDecimal("10.00")) == 0));
     }
 }

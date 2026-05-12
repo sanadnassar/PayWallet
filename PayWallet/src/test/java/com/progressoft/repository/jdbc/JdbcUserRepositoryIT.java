@@ -2,33 +2,21 @@ package com.progressoft.repository.jdbc;
 
 import com.progressoft.domain.User;
 import com.progressoft.repository.UserRepository;
-import com.progressoft.repository.jdbc.utils.DatabaseConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.sql.Connection;
-import java.sql.Statement;
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
-
-
-class JdbcUserRepositoryIT {
+// 1. Extend the Mock DB class to get the H2 connection and schema automatically
+class JdbcUserRepositoryIT extends JdbcRepositoryMockDb {
 
     private UserRepository userRepository;
-    private Connection connection;
 
     @BeforeEach
-    void setUp() throws Exception {
-
-        this.connection = DatabaseConfig.getConnection();
-
+    void setUp() {
         userRepository = new JdbcUserRepository(connection);
-
-        try (Statement stmt = connection.createStatement()) {
-            stmt.execute("TRUNCATE TABLE users RESTART IDENTITY CASCADE");
-        }
     }
 
     @Test

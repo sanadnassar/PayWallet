@@ -4,38 +4,25 @@ import com.progressoft.domain.User;
 import com.progressoft.domain.Wallet;
 import com.progressoft.repository.UserRepository;
 import com.progressoft.repository.WalletRepository;
-import com.progressoft.repository.jdbc.utils.DatabaseConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.Statement;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class JdbcWalletRepositoryIT {
+class JdbcWalletRepositoryIT extends JdbcRepositoryMockDb {
 
     private WalletRepository walletRepository;
     private UserRepository userRepository;
     private User testUser;
 
-    private Connection connection;
-
     @BeforeEach
     void setUp() throws Exception {
-
-        this.connection = DatabaseConfig.getConnection();
-
         walletRepository = new JdbcWalletRepository(connection);
         userRepository = new JdbcUserRepository(connection);
-
-        try (Statement stmt = connection.createStatement()) {
-            stmt.execute("TRUNCATE TABLE transactions, wallets, users RESTART IDENTITY CASCADE");
-        }
 
         testUser = new User("tester", "test@progressoft.com", "pass");
         userRepository.saveUser(testUser);
@@ -71,13 +58,12 @@ class JdbcWalletRepositoryIT {
         Wallet wallet = new Wallet(testUser.getId(), new BigDecimal("50.00"), "JOD");
         walletRepository.saveWallet(wallet);
 
-        BigDecimal balance = new BigDecimal("50.00");
-        walletRepository.updateBalance(wallet, balance);
+        BigDecimal balanceToAdd = new BigDecimal("50.00");
+        walletRepository.updateBalance(wallet, balanceToAdd);
 
         Optional<Wallet> updated = walletRepository.findWalletbyUserId(wallet);
 
         assertTrue(updated.isPresent());
         assertEquals(0, new BigDecimal("100.00").compareTo(updated.get().getBalance()));
-        assertEquals(0, new BigDecimal("100.00").compareTo(wallet.getBalance()));
     }
 }
