@@ -26,8 +26,7 @@ class JdbcUserRepositoryIT {
 
         userRepository = new JdbcUserRepository(connection);
 
-        try (Connection conn = DatabaseConfig.getConnection();
-             Statement stmt = conn.createStatement()) {
+        try (Statement stmt = connection.createStatement()) {
             stmt.execute("TRUNCATE TABLE users RESTART IDENTITY CASCADE");
         }
     }

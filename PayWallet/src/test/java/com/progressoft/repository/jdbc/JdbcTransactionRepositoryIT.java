@@ -36,8 +36,7 @@ class JdbcTransactionRepositoryIT {
         walletRepository = new JdbcWalletRepository(connection);
         userRepository = new JdbcUserRepository(connection);
 
-        try (Connection conn = DatabaseConfig.getConnection();
-             Statement stmt = conn.createStatement()) {
+        try (Statement stmt = connection.createStatement()) {
             stmt.execute("TRUNCATE TABLE transactions, wallets, users RESTART IDENTITY CASCADE");
         }
 
