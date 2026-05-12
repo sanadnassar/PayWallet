@@ -23,28 +23,28 @@ public class JdbcTransactionRepository implements TransactionRepository{
         String SQLStatement = "INSERT INTO transactions (from_wallet_id, to_wallet_id, amount, type, status, created_at)" +
                 "VALUES (?, ?, ?, ?, ?, ?)";
 
-        try (PreparedStatement pstmt = connection.prepareStatement(SQLStatement, Statement.RETURN_GENERATED_KEYS)) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(SQLStatement, Statement.RETURN_GENERATED_KEYS)) {
 
             if (transaction.getFromWalletId() != null) {
-                pstmt.setLong(1, transaction.getFromWalletId());
+                preparedStatement.setLong(1, transaction.getFromWalletId());
             } else {
-                pstmt.setNull(1, Types.BIGINT);
+                preparedStatement.setNull(1, Types.BIGINT);
             }
 
             if (transaction.getToWalletId() != null) {
-                pstmt.setLong(2, transaction.getToWalletId());
+                preparedStatement.setLong(2, transaction.getToWalletId());
             } else {
-                pstmt.setNull(2, Types.BIGINT);
+                preparedStatement.setNull(2, Types.BIGINT);
             }
 
-            pstmt.setBigDecimal(3, transaction.getAmount());
-            pstmt.setString(4, transaction.getType().name());
-            pstmt.setString(5, transaction.getStatus().name());
-            pstmt.setTimestamp(6, Timestamp.valueOf(transaction.getCreatedAt()));
+            preparedStatement.setBigDecimal(3, transaction.getAmount());
+            preparedStatement.setString(4, transaction.getType().name());
+            preparedStatement.setString(5, transaction.getStatus().name());
+            preparedStatement.setTimestamp(6, Timestamp.valueOf(transaction.getCreatedAt()));
 
-            pstmt.executeUpdate();
+            preparedStatement.executeUpdate();
 
-            try (ResultSet rs = pstmt.getGeneratedKeys()) {
+            try (ResultSet rs = preparedStatement.getGeneratedKeys()) {
                 if (rs.next()) transaction.setId(rs.getLong(1));
             }
 
@@ -60,12 +60,12 @@ public class JdbcTransactionRepository implements TransactionRepository{
         String SQLStatement = "SELECT * FROM transactions WHERE from_wallet_id = ? OR to_wallet_id = ? " +
                 "ORDER BY created_at DESC";
 
-        try (PreparedStatement pstmt = connection.prepareStatement(SQLStatement)) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(SQLStatement)) {
 
-            pstmt.setLong(1, wallet.getId());
-            pstmt.setLong(2, wallet.getId());
+            preparedStatement.setLong(1, wallet.getId());
+            preparedStatement.setLong(2, wallet.getId());
 
-            try (ResultSet rs = pstmt.executeQuery()) {
+            try (ResultSet rs = preparedStatement.executeQuery()) {
                 while (rs.next()) {
                     Transaction transaction = Transaction.builder()
                             .id(rs.getLong("id"))

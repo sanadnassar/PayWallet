@@ -19,15 +19,15 @@ public class JdbcUserRepository implements UserRepository {
     public User saveUser(User user) {
         String SQLStatement = "INSERT INTO users (username, email, password_hash, created_at) " +
                 "VALUES (?, ?, ?, ?)";
-        try (PreparedStatement pstmt = connection.prepareStatement(SQLStatement, Statement.RETURN_GENERATED_KEYS);) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(SQLStatement, Statement.RETURN_GENERATED_KEYS);) {
             LocalDateTime time = LocalDateTime.now();
-            pstmt.setString(1, user.getUsername());
-            pstmt.setString(2, user.getEmail());
-            pstmt.setString(3, user.getPasswordHash());
-            pstmt.setTimestamp(4, Timestamp.valueOf(LocalDateTime.now()));
-            pstmt.executeUpdate();
+            preparedStatement.setString(1, user.getUsername());
+            preparedStatement.setString(2, user.getEmail());
+            preparedStatement.setString(3, user.getPasswordHash());
+            preparedStatement.setTimestamp(4, Timestamp.valueOf(LocalDateTime.now()));
+            preparedStatement.executeUpdate();
 
-            try (ResultSet rs = pstmt.getGeneratedKeys()) {
+            try (ResultSet rs = preparedStatement.getGeneratedKeys()) {
                 if (rs.next()) {
                     user.setId(rs.getLong(1));
                 }
@@ -42,11 +42,11 @@ public class JdbcUserRepository implements UserRepository {
     public Optional<User> findUserById(User user) {
         String SQLStatement = "SELECT * FROM users " +
                 "WHERE id = ?";
-        try (PreparedStatement pstmt = connection.prepareStatement(SQLStatement);) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(SQLStatement);) {
 
-            pstmt.setLong(1, user.getId());
+            preparedStatement.setLong(1, user.getId());
 
-            try (ResultSet rs = pstmt.executeQuery()) {
+            try (ResultSet rs = preparedStatement.executeQuery()) {
                 if (rs.next()) {
                     User foundUser = new User(rs.getString("username"), rs.getString("email"), rs.getString("password_hash"));
                     foundUser.setId(rs.getLong("id"));
@@ -64,9 +64,9 @@ public class JdbcUserRepository implements UserRepository {
     public Optional<User> findUserByUsername(User user) {
         String SQLStatement = "SELECT * FROM users " +
                 "WHERE username = ?";
-        try (PreparedStatement pstmt = connection.prepareStatement(SQLStatement);) {
-            pstmt.setString(1, user.getUsername());
-            try (ResultSet rs = pstmt.executeQuery()) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(SQLStatement);) {
+            preparedStatement.setString(1, user.getUsername());
+            try (ResultSet rs = preparedStatement.executeQuery()) {
                 if (rs.next()) {
                     User foundUser = new User(rs.getString("username"), rs.getString("email"), rs.getString("password_hash"));
                     foundUser.setId(rs.getLong("id"));

@@ -23,15 +23,15 @@ public class JdbcWalletRepository implements WalletRepository{
         String SQLStatement = "INSERT INTO wallets (user_id, balance, currency, created_at) " +
                 "VALUES (?, ?, ?, ?)";
 
-        try (PreparedStatement pstmt = connection.prepareStatement(SQLStatement, Statement.RETURN_GENERATED_KEYS);) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(SQLStatement, Statement.RETURN_GENERATED_KEYS);) {
             LocalDateTime time = LocalDateTime.now();
-            pstmt.setLong(1, wallet.getUserId());
-            pstmt.setBigDecimal(2, wallet.getBalance());
-            pstmt.setString(3, wallet.getCurrency());
-            pstmt.setTimestamp(4, Timestamp.valueOf(LocalDateTime.now()));
-            pstmt.executeUpdate();
+            preparedStatement.setLong(1, wallet.getUserId());
+            preparedStatement.setBigDecimal(2, wallet.getBalance());
+            preparedStatement.setString(3, wallet.getCurrency());
+            preparedStatement.setTimestamp(4, Timestamp.valueOf(LocalDateTime.now()));
+            preparedStatement.executeUpdate();
 
-            try (ResultSet rs = pstmt.getGeneratedKeys()) {
+            try (ResultSet rs = preparedStatement.getGeneratedKeys()) {
                 if (rs.next()) {
                     wallet.setId(rs.getLong(1));
                 }
@@ -46,11 +46,11 @@ public class JdbcWalletRepository implements WalletRepository{
     public Optional<Wallet> findWalletbyUserId(Wallet wallet) {
         String SQLStatement = "SELECT * FROM wallets " +
                 "WHERE user_id = ?";
-        try (PreparedStatement pstmt = connection.prepareStatement(SQLStatement);) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(SQLStatement);) {
 
-            pstmt.setLong(1, wallet.getUserId());
+            preparedStatement.setLong(1, wallet.getUserId());
 
-            try (ResultSet rs = pstmt.executeQuery()) {
+            try (ResultSet rs = preparedStatement.executeQuery()) {
                 if (rs.next()) {
                     Wallet foundWallet = new Wallet(rs.getLong("user_id"), rs.getBigDecimal("balance"), rs.getString("currency"));
                     foundWallet.setId(rs.getLong("id"));
@@ -66,12 +66,12 @@ public class JdbcWalletRepository implements WalletRepository{
     @Override
     public void updateBalance(Wallet wallet, BigDecimal balance) {
         String SQLStatement = "UPDATE wallets SET balance = balance + ? WHERE id = ?";
-        try (PreparedStatement pstmt = connection.prepareStatement(SQLStatement)) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(SQLStatement)) {
 
-            pstmt.setBigDecimal(1, balance);
-            pstmt.setLong(2, wallet.getId());
+            preparedStatement.setBigDecimal(1, balance);
+            preparedStatement.setLong(2, wallet.getId());
 
-            int rowsAffected = pstmt.executeUpdate();
+            int rowsAffected = preparedStatement.executeUpdate();
             if (rowsAffected > 0) {
                 wallet.setBalance(wallet.getBalance().add(balance));
             }

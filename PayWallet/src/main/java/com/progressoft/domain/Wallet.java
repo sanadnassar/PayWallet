@@ -3,22 +3,22 @@ package com.progressoft.domain;
 import java.math.BigDecimal;
 
 public class Wallet {
-    private long id;
-    private final long userId;
+    private Long id;
+    private final Long userId;
     private BigDecimal balance;
     private final String currency;
 
-    public Wallet(long userId, BigDecimal balance, String currency) {
+    public Wallet(Long userId, BigDecimal balance, String currency) {
         this.userId = userId;
         this.balance = balance;
         this.currency = currency;
     }
 
-    public long getId() {
+    public Long getId() {
         return this.id;
     }
 
-    public long getUserId() {
+    public Long getUserId() {
         return this.userId;
     }
 
@@ -30,7 +30,7 @@ public class Wallet {
         return this.currency;
     }
 
-    public void setId(long id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
