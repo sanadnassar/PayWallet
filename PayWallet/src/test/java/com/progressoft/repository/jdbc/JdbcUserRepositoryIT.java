@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class JdbcUserRepositoryIT extends JdbcRepositoryMockDb {
 
     private UserRepository userRepository;
+    private String username = "tester";
 
     @BeforeEach
     void setUp() {
@@ -22,7 +23,7 @@ class JdbcUserRepositoryIT extends JdbcRepositoryMockDb {
     @Test
     @DisplayName("Test 1: Save user and check auto-generated ID")
     void saveUserTest() {
-        User user = new User("tester", "test@progressoft.com", "pass");
+        User user = new User(username, "test@progressoft.com", "pass");
 
         userRepository.saveUser(user);
 
@@ -33,14 +34,16 @@ class JdbcUserRepositoryIT extends JdbcRepositoryMockDb {
     @Test
     @DisplayName("Test 2: Retrieve user by ID")
     void findUserByIdTest() {
-        User user = new User("tester", "test@progressoft.com", "pass");
+        User user = new User(username, "test@progressoft.com", "pass");
         userRepository.saveUser(user);
 
-        Optional<User> foundUser = userRepository.findUserById(user);
+        Long generatedId = user.getId();
+
+        Optional<User> foundUser = userRepository.findUserById(generatedId);
 
         assertTrue(foundUser.isPresent());
         foundUser.ifPresent(u -> {
-            assertEquals("tester", u.getUsername());
+            assertEquals(username, u.getUsername());
             assertEquals("test@progressoft.com", u.getEmail());
         });
     }
@@ -48,13 +51,13 @@ class JdbcUserRepositoryIT extends JdbcRepositoryMockDb {
     @Test
     @DisplayName("Test 3: Retrieve user by Username")
     void findUserByUsernameTest() {
-        User user = new User("tester", "test@progressoft.com", "pass");
+        User user = new User(username, "test@progressoft.com", "pass");
         userRepository.saveUser(user);
 
-        Optional<User> foundUser = userRepository.findUserByUsername(user);
+        Optional<User> foundUser = userRepository.findUserByUsername(username);
 
         assertTrue(foundUser.isPresent(), "User should be found by username");
-        assertEquals("tester", foundUser.get().getUsername());
+        assertEquals(username, foundUser.get().getUsername());
         assertEquals(user.getId(), foundUser.get().getId());
     }
 }

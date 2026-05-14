@@ -17,9 +17,9 @@ public class JdbcUserRepository implements UserRepository {
 
     @Override
     public User saveUser(User user) {
-        String SQLStatement = "INSERT INTO users (username, email, password_hash, created_at) " +
+        String sqlStatement = "INSERT INTO users (username, email, password_hash, created_at) " +
                 "VALUES (?, ?, ?, ?)";
-        try (PreparedStatement preparedStatement = connection.prepareStatement(SQLStatement, Statement.RETURN_GENERATED_KEYS);) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(sqlStatement, Statement.RETURN_GENERATED_KEYS);) {
             LocalDateTime time = LocalDateTime.now();
             preparedStatement.setString(1, user.getUsername());
             preparedStatement.setString(2, user.getEmail());
@@ -34,41 +34,41 @@ public class JdbcUserRepository implements UserRepository {
             }
             return user;
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to save user to database.");
+            throw new RuntimeException("Failed to save user to database: " + e.getMessage());
         }
     }
 
     @Override
-    public Optional<User> findUserById(User user) {
-        String SQLStatement = "SELECT * FROM users " +
+    public Optional<User> findUserById(Long userId) {
+        String sqlStatement = "SELECT * FROM users " +
                 "WHERE id = ?";
-        try (PreparedStatement preparedStatement = connection.prepareStatement(SQLStatement);) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(sqlStatement);) {
 
-            preparedStatement.setLong(1, user.getId());
+            preparedStatement.setLong(1, userId);
 
             try (ResultSet rs = preparedStatement.executeQuery()) {
-                if (rs.next()) {
-                    User foundUser = new User(rs.getString("username"), rs.getString("email"), rs.getString("password_hash"));
-                    foundUser.setId(rs.getLong("id"));
-                    return Optional.of(foundUser);
+                if (!rs.next()) {
+                    return Optional.empty();
                 }
+                User foundUser = new User(rs.getString("username"), rs.getString("email"), rs.getString("password_hash"));
+                foundUser.setId(userId);
+                return Optional.of(foundUser);
             }
 
         } catch (SQLException e) {
             throw new RuntimeException("Error in findUserById(): " + e.getMessage());
         }
-        return Optional.empty();
     }
 
     @Override
-    public Optional<User> findUserByUsername(User user) {
-        String SQLStatement = "SELECT * FROM users " +
+    public Optional<User> findUserByUsername(String username) {
+        String sqlStatement = "SELECT * FROM users " +
                 "WHERE username = ?";
-        try (PreparedStatement preparedStatement = connection.prepareStatement(SQLStatement);) {
-            preparedStatement.setString(1, user.getUsername());
+        try (PreparedStatement preparedStatement = connection.prepareStatement(sqlStatement);) {
+            preparedStatement.setString(1, username);
             try (ResultSet rs = preparedStatement.executeQuery()) {
                 if (rs.next()) {
-                    User foundUser = new User(rs.getString("username"), rs.getString("email"), rs.getString("password_hash"));
+                    User foundUser = new User(username, rs.getString("email"), rs.getString("password_hash"));
                     foundUser.setId(rs.getLong("id"));
                     return Optional.of(foundUser);
                 }
