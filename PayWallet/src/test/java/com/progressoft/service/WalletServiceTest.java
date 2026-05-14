@@ -1,0 +1,186 @@
+package com.progressoft.service;
+
+import com.progressoft.domain.Transaction;
+import com.progressoft.domain.Wallet;
+import com.progressoft.repository.TransactionRepository;
+import com.progressoft.repository.UserRepository;
+import com.progressoft.repository.WalletRepository;
+import com.progressoft.service.exception.InsufficientFundsException;
+import com.progressoft.service.exception.SelfTransferException;
+import com.progressoft.service.exception.WalletNotFoundException;
+import com.progressoft.service.implementation.WalletServiceImpl;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import java.sql.Connection;
+
+import java.math.BigDecimal;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+public class WalletServiceTest {
+
+    private WalletRepository walletRepository;
+    private TransactionRepository transactionRepository;
+    private Connection connection;
+    private WalletServiceImpl walletService;
+    private UserRepository userRepository;
+
+    @BeforeEach
+    void setUp() {
+        walletRepository = mock(WalletRepository.class);
+        transactionRepository = mock(TransactionRepository.class);
+        userRepository = mock(UserRepository.class);
+        connection = mock(Connection.class);
+        walletService = new WalletServiceImpl(walletRepository, userRepository, transactionRepository, connection);
+    }
+
+    @Test
+    @DisplayName("Deposit: Should increase balance correctly and save transaction")
+    void givenExistingWalletAndPositiveAmount_whenDepositFunds_thenBalanceIncreasesAndTransactionSaved() {
+        Long id = 1L;
+        BigDecimal initialBalance = new BigDecimal("100.00");
+        BigDecimal depositAmount = new BigDecimal("50.00");
+        Wallet mockWallet = new Wallet(id, initialBalance, "JOD");
+
+        when(walletRepository.findWalletbyUserId(id)).thenReturn(Optional.of(mockWallet));
+
+        walletService.depositFunds(id, depositAmount);
+
+        verify(walletRepository).updateBalance(mockWallet, new BigDecimal("150.00"));
+        verify(transactionRepository).saveTransaction(any(Transaction.class));
+    }
+
+    @Test
+    @DisplayName("Deposit: Should throw Exception for negative amounts")
+    void givenNegativeAmount_whenDepositFunds_thenThrowsInsufficientFundsException() {
+        Long id = 1L;
+        Wallet mockWallet = new Wallet(id, new BigDecimal("100.00"), "JOD");
+
+        when(walletRepository.findWalletbyUserId(id)).thenReturn(Optional.of(mockWallet));
+
+        InsufficientFundsException exception = assertThrows(InsufficientFundsException.class, () -> {
+            walletService.depositFunds(id, new BigDecimal("-50.00"));
+        });
+
+        assertEquals("Amount of money must be positive!", exception.getMessage());
+        verify(walletRepository).findWalletbyUserId(id);
+        verify(walletRepository, never()).updateBalance(any(), any());
+    }
+
+
+    @Test
+    @DisplayName("Withdraw: Should decrease balance when funds are available")
+    void givenExistingWalletAndSufficientFunds_whenWithdrawFunds_thenBalanceDecreasesAndTransactionSaved() {
+        Long id = 1L;
+        BigDecimal initialBalance = new BigDecimal("100.00");
+        BigDecimal withdrawAmount = new BigDecimal("40.00");
+        Wallet mockWallet = new Wallet(id, initialBalance, "JOD");
+
+        when(walletRepository.findWalletbyUserId(id)).thenReturn(Optional.of(mockWallet));
+        walletService.withdrawFunds(id, withdrawAmount);
+
+        verify(walletRepository).updateBalance(mockWallet, new BigDecimal("60.00"));
+        verify(transactionRepository).saveTransaction(any(Transaction.class));
+    }
+
+    @Test
+    @DisplayName("Withdraw: Should throw Exception when balance is too low")
+    void givenInsufficientFunds_whenWithdrawFunds_thenThrowsInsufficientFundsException() {
+        Long id = 1L;
+        Wallet mockWallet = new Wallet(id, new BigDecimal("10.00"), "JOD");
+        when(walletRepository.findWalletbyUserId(id)).thenReturn(Optional.of(mockWallet));
+
+        assertThrows(InsufficientFundsException.class, () -> {
+            walletService.withdrawFunds(id, new BigDecimal("50.00"));
+        });
+
+        verify(walletRepository, never()).updateBalance(any(Wallet.class), any());
+    }
+
+    @Test
+    @DisplayName("Withdraw: Should throw Exception for negative amounts")
+    void givenNegativeAmount_whenWithdrawFunds_thenThrowsInsufficientFundsException() {
+        Long id = 1L;
+        Wallet mockWallet = new Wallet(id, new BigDecimal("100.00"), "JOD");
+        when(walletRepository.findWalletbyUserId(id)).thenReturn(Optional.of(mockWallet));
+
+        InsufficientFundsException exception = assertThrows(InsufficientFundsException.class, () -> {
+            walletService.withdrawFunds(id, new BigDecimal("-50.00"));
+        });
+
+        assertEquals("Amount of money must be positive!", exception.getMessage());
+        verify(walletRepository, never()).updateBalance(any(), any());
+    }
+
+    @Test
+    @DisplayName("Transfer: Should move money from one wallet to another")
+    void givenTwoValidWalletsAndSufficientFunds_whenTransferFunds_thenBalancesUpdateAndTransactionSaved() {
+        Long fromId = 1L;
+        Long toId = 2L;
+        BigDecimal transferAmount = new BigDecimal("25.00");
+
+        Wallet fromWallet = new Wallet(fromId, new BigDecimal("100.00"), "JOD");
+        Wallet toWallet = new Wallet(toId, new BigDecimal("50.00"), "JOD");
+
+        when(walletRepository.findWalletbyUserId(fromId)).thenReturn(Optional.of(fromWallet));
+        when(walletRepository.findWalletbyUserId(toId)).thenReturn(Optional.of(toWallet));
+
+        walletService.transferFunds(fromId, toId, transferAmount);
+
+        verify(walletRepository).updateBalance(fromWallet, new BigDecimal("75.00"));
+        verify(walletRepository).updateBalance(toWallet, new BigDecimal("75.00"));
+        verify(transactionRepository).saveTransaction(any(Transaction.class));
+    }
+
+    @Test
+    @DisplayName("Transfer: Should throw Exception for negative amounts")
+    void givenNegativeAmount_whenTransferFunds_thenThrowsInsufficientFundsException() {
+        Exception exception = assertThrows(InsufficientFundsException.class, () -> {
+            walletService.transferFunds(1L, 2L, new BigDecimal("-10.00"));
+        });
+
+        assertEquals("Amount of money should be positive!", exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Transfer: Should throw SelfTransferException when IDs are the same")
+    void givenSameSenderAndReceiverIds_whenTransferFunds_thenThrowsSelfTransferException() {
+        Long accountId = 1L;
+        SelfTransferException exception = assertThrows(SelfTransferException.class, () -> {
+            walletService.transferFunds(accountId, accountId, new BigDecimal("50.00"));
+        });
+        assertEquals("Invalid not allowed to transfer money to same account!", exception.getMessage());
+
+        verify(walletRepository, never()).findWalletbyUserId(anyLong());
+        verify(walletRepository, never()).updateBalance(any(), any());
+        verify(transactionRepository, never()).saveTransaction(any());
+    }
+
+    @Test
+    @DisplayName("Get Balance: Should return the correct balance for a user")
+    void givenExistingWallet_whenGetBalance_thenReturnsCorrectBalance() {
+        Long id = 1L;
+        BigDecimal currentBalance = new BigDecimal("120.50");
+        Wallet mockWallet = new Wallet(id, currentBalance, "JOD");
+
+        when(walletRepository.findWalletbyUserId(id)).thenReturn(Optional.of(mockWallet));
+        BigDecimal result = walletService.getBalance(id);
+        assertEquals(currentBalance, result);
+    }
+
+    @Test
+    @DisplayName("Should throw WalletNotFoundException when wallet does not exist")
+    void givenNonExistentWalletId_whenGetBalance_thenThrowsWalletNotFoundException() {
+        when(walletRepository.findWalletbyUserId(anyLong())).thenReturn(Optional.empty());
+        assertThrows(WalletNotFoundException.class, () -> {
+            walletService.getBalance(99L);
+        });
+    }
+}

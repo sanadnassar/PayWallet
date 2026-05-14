@@ -53,7 +53,7 @@ class JdbcTransactionRepositoryIT extends JdbcRepositoryMockDb {
 
     @Test
     @DisplayName("Test 2: Retrieve user transactions for a specific wallet")
-    void userTransactionsTest() {
+    void walletTransactionsTest() {
         Transaction t1 = Transaction.builder()
                 .fromWalletId(sourceWallet.getId())
                 .toWalletId(targetWallet.getId())
@@ -75,7 +75,7 @@ class JdbcTransactionRepositoryIT extends JdbcRepositoryMockDb {
         transactionRepository.saveTransaction(t1);
         transactionRepository.saveTransaction(t2);
 
-        List<Transaction> transactions = transactionRepository.userTransactions(sourceWallet);
+        List<Transaction> transactions = transactionRepository.walletTransactions(sourceWallet);
 
         assertEquals(2, transactions.size());
         assertTrue(transactions.stream().anyMatch(t -> t.getAmount().compareTo(new BigDecimal("10.00")) == 0));

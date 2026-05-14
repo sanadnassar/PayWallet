@@ -20,10 +20,10 @@ public class JdbcTransactionRepository implements TransactionRepository{
 
     @Override
     public void saveTransaction(Transaction transaction) {
-        String SQLStatement = "INSERT INTO transactions (from_wallet_id, to_wallet_id, amount, type, status, created_at)" +
+        String sqlStatement = "INSERT INTO transactions (from_wallet_id, to_wallet_id, amount, type, status, created_at)" +
                 "VALUES (?, ?, ?, ?, ?, ?)";
 
-        try (PreparedStatement preparedStatement = connection.prepareStatement(SQLStatement, Statement.RETURN_GENERATED_KEYS)) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(sqlStatement, Statement.RETURN_GENERATED_KEYS)) {
 
             if (transaction.getFromWalletId() != null) {
                 preparedStatement.setLong(1, transaction.getFromWalletId());
@@ -54,13 +54,13 @@ public class JdbcTransactionRepository implements TransactionRepository{
     }
 
     @Override
-    public List<Transaction> userTransactions(Wallet wallet) {
+    public List<Transaction> walletTransactions(Wallet wallet) {
         List<Transaction> transactions = new ArrayList<>();
 
-        String SQLStatement = "SELECT * FROM transactions WHERE from_wallet_id = ? OR to_wallet_id = ? " +
+        String sqlStatement = "SELECT * FROM transactions WHERE from_wallet_id = ? OR to_wallet_id = ? " +
                 "ORDER BY created_at DESC";
 
-        try (PreparedStatement preparedStatement = connection.prepareStatement(SQLStatement)) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(sqlStatement)) {
 
             preparedStatement.setLong(1, wallet.getId());
             preparedStatement.setLong(2, wallet.getId());

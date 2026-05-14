@@ -45,7 +45,9 @@ class JdbcWalletRepositoryIT extends JdbcRepositoryMockDb {
         Wallet wallet = new Wallet(testUser.getId(), new BigDecimal("250.00"), "JOD");
         walletRepository.saveWallet(wallet);
 
-        Optional<Wallet> found = walletRepository.findWalletbyUserId(wallet);
+        Long userId = wallet.getUserId();
+
+        Optional<Wallet> found = walletRepository.findWalletbyUserId(userId);
 
         assertTrue(found.isPresent());
         assertEquals(testUser.getId(), found.get().getUserId());
@@ -58,10 +60,10 @@ class JdbcWalletRepositoryIT extends JdbcRepositoryMockDb {
         Wallet wallet = new Wallet(testUser.getId(), new BigDecimal("50.00"), "JOD");
         walletRepository.saveWallet(wallet);
 
-        BigDecimal balanceToAdd = new BigDecimal("50.00");
+        BigDecimal balanceToAdd = new BigDecimal("100.00");
         walletRepository.updateBalance(wallet, balanceToAdd);
 
-        Optional<Wallet> updated = walletRepository.findWalletbyUserId(wallet);
+        Optional<Wallet> updated = walletRepository.findWalletbyUserId(wallet.getUserId());
 
         assertTrue(updated.isPresent());
         assertEquals(0, new BigDecimal("100.00").compareTo(updated.get().getBalance()));

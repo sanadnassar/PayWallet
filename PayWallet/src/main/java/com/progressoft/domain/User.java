@@ -1,7 +1,7 @@
 package com.progressoft.domain;
 
 public class User {
-    private long id;
+    private Long id;
     private String username;
     private String email;
     private String passwordHash;
@@ -12,7 +12,7 @@ public class User {
         this.passwordHash = passwordHash;
     }
 
-    public long getId() {
+    public Long getId() {
         return this.id;
     }
 
@@ -24,8 +24,6 @@ public class User {
         return this.email;
     }
 
-    // I had to add this so im able to create user object in UserRepository in save user otherwise i cant access the password
-    // may look into other ways to implement it
     public String getPasswordHash() {
         return this.passwordHash;
     }
@@ -42,9 +40,7 @@ public class User {
         this.passwordHash = passwordHash;
     }
 
-    // Had to create the setter in order for the query
-    // user.setId(generatedKeys.getLong(1)) to work
-    public void setId(long id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
