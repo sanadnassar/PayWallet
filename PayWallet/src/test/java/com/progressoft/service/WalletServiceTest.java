@@ -9,6 +9,7 @@ import com.progressoft.service.exception.InsufficientFundsException;
 import com.progressoft.service.exception.SelfTransferException;
 import com.progressoft.service.exception.WalletNotFoundException;
 import com.progressoft.service.implementation.WalletServiceImpl;
+import com.progressoft.service.charge.TransferCharges;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,6 +32,7 @@ public class WalletServiceTest {
     private Connection connection;
     private WalletServiceImpl walletService;
     private UserRepository userRepository;
+    private TransferCharges transferCharges;
 
     @BeforeEach
     void setUp() {
@@ -38,7 +40,9 @@ public class WalletServiceTest {
         transactionRepository = mock(TransactionRepository.class);
         userRepository = mock(UserRepository.class);
         connection = mock(Connection.class);
-        walletService = new WalletServiceImpl(walletRepository, userRepository, transactionRepository, connection);
+        transferCharges = mock(TransferCharges.class);
+
+        walletService = new WalletServiceImpl(walletRepository, userRepository, transactionRepository, connection, transferCharges);
     }
 
     @Test
