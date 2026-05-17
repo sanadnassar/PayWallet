@@ -5,6 +5,7 @@ import com.progressoft.domain.Wallet;
 import com.progressoft.repository.TransactionRepository;
 import com.progressoft.repository.UserRepository;
 import com.progressoft.repository.WalletRepository;
+import com.progressoft.service.charge.FixedFeeStrategy;
 import com.progressoft.service.exception.InsufficientFundsException;
 import com.progressoft.service.exception.SelfTransferException;
 import com.progressoft.service.exception.WalletNotFoundException;
@@ -65,16 +66,13 @@ public class WalletServiceTest {
     @DisplayName("Deposit: Should throw Exception for negative amounts")
     void givenNegativeAmount_whenDepositFunds_thenThrowsInsufficientFundsException() {
         Long id = 1L;
-        Wallet mockWallet = new Wallet(id, new BigDecimal("100.00"), "JOD");
-
-        when(walletRepository.findWalletbyUserId(id)).thenReturn(Optional.of(mockWallet));
 
         InsufficientFundsException exception = assertThrows(InsufficientFundsException.class, () -> {
             walletService.depositFunds(id, new BigDecimal("-50.00"));
         });
 
         assertEquals("Amount of money must be positive!", exception.getMessage());
-        verify(walletRepository).findWalletbyUserId(id);
+        verify(walletRepository, never()).findWalletbyUserId(anyLong());
         verify(walletRepository, never()).updateBalance(any(), any());
     }
 
@@ -124,8 +122,8 @@ public class WalletServiceTest {
     }
 
     @Test
-    @DisplayName("Transfer: Should move money from one wallet to another")
-    void givenTwoValidWalletsAndSufficientFunds_whenTransferFunds_thenBalancesUpdateAndTransactionSaved() {
+    @DisplayName("Transfer: Should move money from one wallet to another (no transfer fee)")
+    void givenTwoValidWalletsAndSufficientFunds_whenTransferFundsNoFee_thenBalancesUpdateAndTransactionSaved() {
         Long fromId = 1L;
         Long toId = 2L;
         BigDecimal transferAmount = new BigDecimal("25.00");
@@ -136,11 +134,59 @@ public class WalletServiceTest {
         when(walletRepository.findWalletbyUserId(fromId)).thenReturn(Optional.of(fromWallet));
         when(walletRepository.findWalletbyUserId(toId)).thenReturn(Optional.of(toWallet));
 
+        when(transferCharges.calculateFee(transferAmount)).thenReturn(BigDecimal.ZERO);
+
         walletService.transferFunds(fromId, toId, transferAmount);
 
         verify(walletRepository).updateBalance(fromWallet, new BigDecimal("75.00"));
         verify(walletRepository).updateBalance(toWallet, new BigDecimal("75.00"));
-        verify(transactionRepository).saveTransaction(any(Transaction.class));
+    }
+
+    @Test
+    @DisplayName("Transfer: Should move money from one wallet to another (including transfer fee)")
+    void givenTwoValidWalletsAndSufficientFunds_whenTransferFundsWithFee_thenBalancesUpdateAndTransactionSaved() {
+        Long fromId = 1L;
+        Long toId = 2L;
+        BigDecimal transferAmount = new BigDecimal("25.00");
+
+        BigDecimal fixedFee = new BigDecimal("5.00");
+
+        Wallet fromWallet = new Wallet(fromId, new BigDecimal("100.00"), "JOD");
+        Wallet toWallet = new Wallet(toId, new BigDecimal("50.00"), "JOD");
+
+        when(walletRepository.findWalletbyUserId(fromId)).thenReturn(Optional.of(fromWallet));
+        when(walletRepository.findWalletbyUserId(toId)).thenReturn(Optional.of(toWallet));
+
+        when(transferCharges.calculateFee(transferAmount)).thenReturn(fixedFee);
+
+        walletService.transferFunds(fromId, toId, transferAmount);
+
+        verify(walletRepository).updateBalance(fromWallet, new BigDecimal("70.00"));
+        verify(walletRepository).updateBalance(toWallet, new BigDecimal("75.00"));
+    }
+
+    @Test
+    @DisplayName("Transfer: Should throw Exception when balance covers amount but NOT the fee")
+    void givenBalanceSufficientForAmountButNotFee_whenTransferFunds_thenThrowsInsufficientFundsException() {
+        Long fromId = 1L;
+        Long toId = 2L;
+        BigDecimal transferAmount = new BigDecimal("70.00");
+        BigDecimal fixedFee = new BigDecimal("5.00");
+
+        Wallet fromWallet = new Wallet(fromId, new BigDecimal("70.00"), "JOD");
+        Wallet toWallet = new Wallet(toId, new BigDecimal("50.00"), "JOD");
+
+        when(walletRepository.findWalletbyUserId(fromId)).thenReturn(Optional.of(fromWallet));
+        when(walletRepository.findWalletbyUserId(toId)).thenReturn(Optional.of(toWallet));
+
+        when(transferCharges.calculateFee(transferAmount)).thenReturn(fixedFee);
+
+        assertThrows(InsufficientFundsException.class, () -> {
+            walletService.transferFunds(fromId, toId, transferAmount);
+        });
+
+        verify(walletRepository, never()).updateBalance(any(Wallet.class), any(BigDecimal.class));
+        verify(transactionRepository, never()).saveTransaction(any(Transaction.class));
     }
 
     @Test

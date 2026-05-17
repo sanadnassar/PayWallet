@@ -95,15 +95,15 @@ public class WalletServiceImpl implements WalletService {
 
         try {
             connection.setAutoCommit(false);
-
             executeTransferLogic(fromWalletId, toWalletId, transactionAmount);
-
             connection.commit();
         } catch (RuntimeException e) {
             System.out.println("Error caught: " + e.getMessage());
+            throw e;
         } catch (SQLException e) {
             rollbackQuietly();
             System.out.println("Error caught: " + e.getMessage());
+            throw new RuntimeException("Database error during transfer", e);
         } finally {
             restoreAutoCommit();
         }
