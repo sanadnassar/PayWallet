@@ -2,11 +2,11 @@ package com.progressoft.service.charge;
 
 import java.math.BigDecimal;
 
-public class FixedFeeStrategy implements TransferCharges {
+public class FixedFeeImpl implements TransferCharges {
 
     private final BigDecimal fixedFeeAmount;
 
-    public FixedFeeStrategy(BigDecimal fixedFeeAmount) {
+    public FixedFeeImpl(BigDecimal fixedFeeAmount) {
         this.fixedFeeAmount = fixedFeeAmount;
     }
 

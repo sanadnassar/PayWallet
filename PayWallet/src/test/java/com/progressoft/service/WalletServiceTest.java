@@ -5,7 +5,6 @@ import com.progressoft.domain.Wallet;
 import com.progressoft.repository.TransactionRepository;
 import com.progressoft.repository.UserRepository;
 import com.progressoft.repository.WalletRepository;
-import com.progressoft.service.charge.FixedFeeStrategy;
 import com.progressoft.service.exception.InsufficientFundsException;
 import com.progressoft.service.exception.SelfTransferException;
 import com.progressoft.service.exception.WalletNotFoundException;
@@ -14,10 +13,7 @@ import com.progressoft.service.charge.TransferCharges;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+
 import java.sql.Connection;
 
 import java.math.BigDecimal;
