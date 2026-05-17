@@ -130,7 +130,7 @@ public class WalletServiceTest {
         when(walletRepository.findWalletbyUserId(fromId)).thenReturn(Optional.of(fromWallet));
         when(walletRepository.findWalletbyUserId(toId)).thenReturn(Optional.of(toWallet));
 
-        when(transferCharges.calculateFee(transferAmount)).thenReturn(BigDecimal.ZERO);
+        when(transferCharges.calculateDeduction(transferAmount)).thenReturn(BigDecimal.ZERO);
 
         walletService.transferFunds(fromId, toId, transferAmount);
 
@@ -153,7 +153,7 @@ public class WalletServiceTest {
         when(walletRepository.findWalletbyUserId(fromId)).thenReturn(Optional.of(fromWallet));
         when(walletRepository.findWalletbyUserId(toId)).thenReturn(Optional.of(toWallet));
 
-        when(transferCharges.calculateFee(transferAmount)).thenReturn(fixedFee);
+        when(transferCharges.calculateDeduction(transferAmount)).thenReturn(fixedFee);
 
         walletService.transferFunds(fromId, toId, transferAmount);
 
@@ -175,7 +175,7 @@ public class WalletServiceTest {
         when(walletRepository.findWalletbyUserId(fromId)).thenReturn(Optional.of(fromWallet));
         when(walletRepository.findWalletbyUserId(toId)).thenReturn(Optional.of(toWallet));
 
-        when(transferCharges.calculateFee(transferAmount)).thenReturn(fixedFee);
+        when(transferCharges.calculateDeduction(transferAmount)).thenReturn(fixedFee);
 
         assertThrows(InsufficientFundsException.class, () -> {
             walletService.transferFunds(fromId, toId, transferAmount);

@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 public class NoChargeImpl implements TransferCharges {
 
     @Override
-    public BigDecimal calculateFee(BigDecimal transactionAmount) {
-        return BigDecimal.ZERO;
+    public BigDecimal calculateDeduction(BigDecimal transactionAmount) {
+        return transactionAmount;
     }
 }

@@ -1,6 +1,9 @@
 package com.progressoft.service.charge;
 
+import com.progressoft.service.exception.InsufficientFundsException;
+
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 public class FixedFeeImpl implements TransferCharges {
 
@@ -11,7 +14,7 @@ public class FixedFeeImpl implements TransferCharges {
     }
 
     @Override
-    public BigDecimal calculateFee(BigDecimal transactionAmount) {
-        return fixedFeeAmount;
+    public BigDecimal calculateDeduction(BigDecimal transactionAmount) {
+        return transactionAmount.add(fixedFeeAmount);
     }
 }

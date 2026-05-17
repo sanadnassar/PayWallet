@@ -133,9 +133,7 @@ public class WalletServiceImpl implements WalletService {
         Wallet fromWallet = getWalletOrThrow(fromId);
         Wallet toWallet = getWalletOrThrow(toId);
 
-        BigDecimal transferFee = transferCharges.calculateFee(amount);
-
-        BigDecimal totalDeduction = amount.add(transferFee);
+        BigDecimal totalDeduction = transferCharges.calculateDeduction(amount);
 
         if (totalDeduction.compareTo(fromWallet.getBalance()) > 0) {
             throw new InsufficientFundsException();
