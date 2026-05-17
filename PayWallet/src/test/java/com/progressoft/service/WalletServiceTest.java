@@ -130,7 +130,7 @@ public class WalletServiceTest {
         when(walletRepository.findWalletbyUserId(fromId)).thenReturn(Optional.of(fromWallet));
         when(walletRepository.findWalletbyUserId(toId)).thenReturn(Optional.of(toWallet));
 
-        when(transferCharges.calculateDeduction(transferAmount)).thenReturn(BigDecimal.ZERO);
+        when(transferCharges.calculateDeduction(transferAmount)).thenReturn(transferAmount);
 
         walletService.transferFunds(fromId, toId, transferAmount);
 
@@ -145,7 +145,7 @@ public class WalletServiceTest {
         Long toId = 2L;
         BigDecimal transferAmount = new BigDecimal("25.00");
 
-        BigDecimal fixedFee = new BigDecimal("5.00");
+        BigDecimal totalDeduction = new BigDecimal("30.00");
 
         Wallet fromWallet = new Wallet(fromId, new BigDecimal("100.00"), "JOD");
         Wallet toWallet = new Wallet(toId, new BigDecimal("50.00"), "JOD");
@@ -153,7 +153,7 @@ public class WalletServiceTest {
         when(walletRepository.findWalletbyUserId(fromId)).thenReturn(Optional.of(fromWallet));
         when(walletRepository.findWalletbyUserId(toId)).thenReturn(Optional.of(toWallet));
 
-        when(transferCharges.calculateDeduction(transferAmount)).thenReturn(fixedFee);
+        when(transferCharges.calculateDeduction(transferAmount)).thenReturn(totalDeduction);
 
         walletService.transferFunds(fromId, toId, transferAmount);
 
@@ -167,7 +167,8 @@ public class WalletServiceTest {
         Long fromId = 1L;
         Long toId = 2L;
         BigDecimal transferAmount = new BigDecimal("70.00");
-        BigDecimal fixedFee = new BigDecimal("5.00");
+
+        BigDecimal totalDeduction = new BigDecimal("75.00");
 
         Wallet fromWallet = new Wallet(fromId, new BigDecimal("70.00"), "JOD");
         Wallet toWallet = new Wallet(toId, new BigDecimal("50.00"), "JOD");
@@ -175,7 +176,7 @@ public class WalletServiceTest {
         when(walletRepository.findWalletbyUserId(fromId)).thenReturn(Optional.of(fromWallet));
         when(walletRepository.findWalletbyUserId(toId)).thenReturn(Optional.of(toWallet));
 
-        when(transferCharges.calculateDeduction(transferAmount)).thenReturn(fixedFee);
+        when(transferCharges.calculateDeduction(transferAmount)).thenReturn(totalDeduction);
 
         assertThrows(InsufficientFundsException.class, () -> {
             walletService.transferFunds(fromId, toId, transferAmount);
@@ -219,6 +220,29 @@ public class WalletServiceTest {
         when(walletRepository.findWalletbyUserId(id)).thenReturn(Optional.of(mockWallet));
         BigDecimal result = walletService.getBalance(id);
         assertEquals(currentBalance, result);
+    }
+
+    @Test
+    @DisplayName("Transfer: Should move money from one wallet to another (including percentage fee)")
+    void givenPercentageFeeStrategy_whenTransferFunds_thenBalancesUpdateCorrectly() {
+        Long fromId = 1L;
+        Long toId = 2L;
+        BigDecimal transferAmount = new BigDecimal("50.00");
+
+        BigDecimal totalDeduction = new BigDecimal("55.00");
+
+        Wallet fromWallet = new Wallet(fromId, new BigDecimal("100.00"), "JOD");
+        Wallet toWallet = new Wallet(toId, new BigDecimal("50.00"), "JOD");
+
+        when(walletRepository.findWalletbyUserId(fromId)).thenReturn(Optional.of(fromWallet));
+        when(walletRepository.findWalletbyUserId(toId)).thenReturn(Optional.of(toWallet));
+
+        when(transferCharges.calculateDeduction(transferAmount)).thenReturn(totalDeduction);
+
+        walletService.transferFunds(fromId, toId, transferAmount);
+
+        verify(walletRepository).updateBalance(fromWallet, new BigDecimal("45.00"));
+        verify(walletRepository).updateBalance(toWallet, new BigDecimal("100.00"));
     }
 
     @Test
