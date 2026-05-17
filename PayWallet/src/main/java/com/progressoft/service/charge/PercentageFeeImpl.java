@@ -10,6 +10,15 @@ public class PercentageFeeImpl implements TransferCharges {
     private final BigDecimal percentage;
 
     public PercentageFeeImpl(BigDecimal percentage) {
+
+        if (percentage.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Percentages must be greater than 0!");
+        }
+
+        if (percentage.compareTo(new BigDecimal("100")) > 0) {
+            throw new IllegalArgumentException("Percentages must be less than 100!");
+        }
+
         this.percentage = percentage;
     }
 
