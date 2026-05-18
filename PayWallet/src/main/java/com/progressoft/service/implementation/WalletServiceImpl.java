@@ -6,6 +6,8 @@ import com.progressoft.domain.Wallet;
 import com.progressoft.repository.WalletRepository;
 import com.progressoft.service.WalletService;
 
+import com.progressoft.service.charge.TransferCharges;
+
 import com.progressoft.repository.UserRepository;
 import com.progressoft.repository.TransactionRepository;
 
@@ -28,11 +30,15 @@ public class WalletServiceImpl implements WalletService {
     private final TransactionRepository transactionRepository;
     private final Connection connection;
 
-    public WalletServiceImpl(WalletRepository walletRepository, UserRepository userRepository, TransactionRepository transactionRepository, Connection connection) {
+    private final TransferCharges transferCharges;
+
+    public WalletServiceImpl(WalletRepository walletRepository, UserRepository userRepository,
+                             TransactionRepository transactionRepository, Connection connection, TransferCharges transferCharges) {
         this.walletRepository = walletRepository;
         this.userRepository = userRepository;
         this.transactionRepository = transactionRepository;
         this.connection = connection;
+        this.transferCharges = transferCharges;
     }
 
     @Override
@@ -89,15 +95,15 @@ public class WalletServiceImpl implements WalletService {
 
         try {
             connection.setAutoCommit(false);
-
             executeTransferLogic(fromWalletId, toWalletId, transactionAmount);
-
             connection.commit();
         } catch (RuntimeException e) {
             System.out.println("Error caught: " + e.getMessage());
+            throw e;
         } catch (SQLException e) {
             rollbackQuietly();
             System.out.println("Error caught: " + e.getMessage());
+            throw new RuntimeException("Database error during transfer", e);
         } finally {
             restoreAutoCommit();
         }
@@ -127,11 +133,13 @@ public class WalletServiceImpl implements WalletService {
         Wallet fromWallet = getWalletOrThrow(fromId);
         Wallet toWallet = getWalletOrThrow(toId);
 
-        if (amount.compareTo(fromWallet.getBalance()) > 0) {
+        BigDecimal totalDeduction = transferCharges.calculateDeduction(amount);
+
+        if (totalDeduction.compareTo(fromWallet.getBalance()) > 0) {
             throw new InsufficientFundsException();
         }
 
-        walletRepository.updateBalance(fromWallet, fromWallet.getBalance().subtract(amount));
+        walletRepository.updateBalance(fromWallet, fromWallet.getBalance().subtract(totalDeduction));
         walletRepository.updateBalance(toWallet, toWallet.getBalance().add(amount));
 
         saveTransferRecord(fromId, toId, amount);
