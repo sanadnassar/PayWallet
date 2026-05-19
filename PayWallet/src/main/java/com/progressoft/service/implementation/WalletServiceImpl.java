@@ -32,6 +32,8 @@ public class WalletServiceImpl implements WalletService {
     private final TransactionRepository transactionRepository;
     private final Connection connection;
 
+    private String currency = "JOD";
+
     private final TransferCharges transferCharges;
 
     public WalletServiceImpl(WalletRepository walletRepository, UserRepository userRepository,
@@ -132,7 +134,7 @@ public class WalletServiceImpl implements WalletService {
             connection.setAutoCommit(false);
             userRepository.saveUser(user);
 
-            Wallet wallet = new Wallet(user.getId(), BigDecimal.ZERO, "JOD");
+            Wallet wallet = new Wallet(user.getId(), BigDecimal.ZERO, currency);
             walletRepository.saveWallet(wallet);
 
             connection.commit();
