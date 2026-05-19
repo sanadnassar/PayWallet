@@ -7,6 +7,9 @@ import com.progressoft.domain.User;
 import com.progressoft.repository.WalletRepository;
 import com.progressoft.service.WalletService;
 
+import com.progressoft.service.charge.FixedFeeImpl;
+import com.progressoft.service.charge.NoChargeImpl;
+import com.progressoft.service.charge.PercentageFeeImpl;
 import com.progressoft.service.charge.TransferCharges;
 
 import com.progressoft.repository.UserRepository;
@@ -31,18 +34,15 @@ public class WalletServiceImpl implements WalletService {
     private final UserRepository userRepository;
     private final TransactionRepository transactionRepository;
     private final Connection connection;
-
     private String currency = "JOD";
 
-    private final TransferCharges transferCharges;
 
     public WalletServiceImpl(WalletRepository walletRepository, UserRepository userRepository,
-                             TransactionRepository transactionRepository, Connection connection, TransferCharges transferCharges) {
+                             TransactionRepository transactionRepository, Connection connection) {
         this.walletRepository = walletRepository;
         this.userRepository = userRepository;
         this.transactionRepository = transactionRepository;
         this.connection = connection;
-        this.transferCharges = transferCharges;
     }
 
     @Override
@@ -182,7 +182,19 @@ public class WalletServiceImpl implements WalletService {
         Wallet fromWallet = getWalletOrThrow(fromId);
         Wallet toWallet = getWalletOrThrow(toId);
 
-        BigDecimal totalDeduction = transferCharges.calculateDeduction(amount);
+        BigDecimal totalDeduction;
+        TransferCharges charge;
+
+        if (amount.compareTo(new BigDecimal("5000")) < 0) {
+            charge = new NoChargeImpl();
+            totalDeduction = charge.calculateDeduction(amount);
+        } else if (amount.compareTo(new BigDecimal("10000")) <= 0) {
+            charge = new FixedFeeImpl(new BigDecimal("5"));
+            totalDeduction = charge.calculateDeduction(amount);
+        } else {
+            charge = new PercentageFeeImpl(new BigDecimal("0.023"));
+            totalDeduction = charge.calculateDeduction(amount);
+        }
 
         if (totalDeduction.compareTo(fromWallet.getBalance()) > 0) {
             throw new InsufficientFundsException();

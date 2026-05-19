@@ -5,13 +5,8 @@ import com.progressoft.repository.jdbc.JdbcTransactionRepository;
 import com.progressoft.repository.jdbc.JdbcUserRepository;
 import com.progressoft.repository.jdbc.JdbcWalletRepository;
 import com.progressoft.repository.jdbc.utils.DatabaseConfig;
-import com.progressoft.service.charge.FixedFeeImpl;
-import com.progressoft.service.charge.NoChargeImpl;
-import com.progressoft.service.charge.PercentageFeeImpl;
-import com.progressoft.service.charge.TransferCharges;
 import com.progressoft.service.implementation.WalletServiceImpl;
 
-import java.math.BigDecimal;
 import java.sql.Connection;
 
 public class Main {
@@ -26,17 +21,12 @@ public class Main {
             JdbcWalletRepository walletRepository = new JdbcWalletRepository(connection);
             JdbcTransactionRepository transactionRepository = new JdbcTransactionRepository(connection);
 
-            TransferCharges transferCharges = new PercentageFeeImpl(new BigDecimal("5.00"));
-//            TransferCharges transferCharges = new NoChargeImpl();
-//            TransferCharges transferCharges = new FixedFeeImpl(new BigDecimal("5.00"));
-
-
+            // Initialize the Service Engine WITHOUT the transferCharges plug
             WalletServiceImpl walletService = new WalletServiceImpl(
                     walletRepository,
                     userRepository,
                     transactionRepository,
-                    connection,
-                    transferCharges
+                    connection
             );
 
             WalletCLI cli = new WalletCLI(walletService);

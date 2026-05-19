@@ -39,7 +39,7 @@ public class WalletServiceTest {
         connection = mock(Connection.class);
         transferCharges = mock(TransferCharges.class);
 
-        walletService = new WalletServiceImpl(walletRepository, userRepository, transactionRepository, connection, transferCharges);
+        walletService = new WalletServiceImpl(walletRepository, userRepository, transactionRepository, connection);
     }
 
     @Test
@@ -138,14 +138,13 @@ public class WalletServiceTest {
         verify(walletRepository).updateBalance(toWallet, new BigDecimal("75.00"));
     }
 
+
     @Test
-    @DisplayName("Transfer: Should move money from one wallet to another (including transfer fee)")
-    void givenTwoValidWalletsAndSufficientFunds_whenTransferFundsWithFee_thenBalancesUpdateAndTransactionSaved() {
+    @DisplayName("Transfer: Should move money with no fee (amount < 500)")
+    void givenTier1Transfer_whenTransferFunds_thenBalancesUpdateWithNoFee() {
         Long fromId = 1L;
         Long toId = 2L;
-        BigDecimal transferAmount = new BigDecimal("25.00");
-
-        BigDecimal totalDeduction = new BigDecimal("30.00");
+        BigDecimal transferAmount = new BigDecimal("25.00"); // Tier 1 bracket
 
         Wallet fromWallet = new Wallet(fromId, new BigDecimal("100.00"), "JOD");
         Wallet toWallet = new Wallet(toId, new BigDecimal("50.00"), "JOD");
@@ -153,12 +152,30 @@ public class WalletServiceTest {
         when(walletRepository.findWalletbyUserId(fromId)).thenReturn(Optional.of(fromWallet));
         when(walletRepository.findWalletbyUserId(toId)).thenReturn(Optional.of(toWallet));
 
-        when(transferCharges.calculateDeduction(transferAmount)).thenReturn(totalDeduction);
+        walletService.transferFunds(fromId, toId, transferAmount);
+
+        // 100 - 25 = 75.00 (No fee applied)
+        verify(walletRepository).updateBalance(fromWallet, new BigDecimal("75.00"));
+        verify(walletRepository).updateBalance(toWallet, new BigDecimal("75.00"));
+    }
+
+    @Test
+    @DisplayName("Transfer: Should apply percentage fee (amount > 10000")
+    void givenTier3Transfer_whenTransferFunds_thenBalancesUpdateWithPercentageFee() {
+        Long fromId = 1L;
+        Long toId = 2L;
+        BigDecimal transferAmount = new BigDecimal("20000.00"); // Tier 3 bracket
+
+        Wallet fromWallet = new Wallet(fromId, new BigDecimal("30000.00"), "JOD");
+        Wallet toWallet = new Wallet(toId, new BigDecimal("0.00"), "JOD");
+
+        when(walletRepository.findWalletbyUserId(fromId)).thenReturn(Optional.of(fromWallet));
+        when(walletRepository.findWalletbyUserId(toId)).thenReturn(Optional.of(toWallet));
 
         walletService.transferFunds(fromId, toId, transferAmount);
 
-        verify(walletRepository).updateBalance(fromWallet, new BigDecimal("70.00"));
-        verify(walletRepository).updateBalance(toWallet, new BigDecimal("75.00"));
+        verify(walletRepository).updateBalance(fromWallet, new BigDecimal("9995.40"));
+        verify(walletRepository).updateBalance(toWallet, new BigDecimal("20000.00"));
     }
 
     @Test
@@ -166,17 +183,12 @@ public class WalletServiceTest {
     void givenBalanceSufficientForAmountButNotFee_whenTransferFunds_thenThrowsInsufficientFundsException() {
         Long fromId = 1L;
         Long toId = 2L;
-        BigDecimal transferAmount = new BigDecimal("70.00");
-
-        BigDecimal totalDeduction = new BigDecimal("75.00");
-
-        Wallet fromWallet = new Wallet(fromId, new BigDecimal("70.00"), "JOD");
+        BigDecimal transferAmount = new BigDecimal("6000.00"); // Generates a 5 JOD fee
+        Wallet fromWallet = new Wallet(fromId, new BigDecimal("6000.00"), "JOD");
         Wallet toWallet = new Wallet(toId, new BigDecimal("50.00"), "JOD");
 
         when(walletRepository.findWalletbyUserId(fromId)).thenReturn(Optional.of(fromWallet));
         when(walletRepository.findWalletbyUserId(toId)).thenReturn(Optional.of(toWallet));
-
-        when(transferCharges.calculateDeduction(transferAmount)).thenReturn(totalDeduction);
 
         assertThrows(InsufficientFundsException.class, () -> {
             walletService.transferFunds(fromId, toId, transferAmount);
@@ -223,26 +235,22 @@ public class WalletServiceTest {
     }
 
     @Test
-    @DisplayName("Transfer: Should move money from one wallet to another (including percentage fee)")
-    void givenPercentageFeeStrategy_whenTransferFunds_thenBalancesUpdateCorrectly() {
+    @DisplayName("Transfer (Tier 2: 5000 - 10000): Should apply 5 JOD fixed fee")
+    void givenTier2Transfer_whenTransferFunds_thenBalancesUpdateWithFixedFee() {
         Long fromId = 1L;
         Long toId = 2L;
-        BigDecimal transferAmount = new BigDecimal("50.00");
+        BigDecimal transferAmount = new BigDecimal("6000.00"); // Tier 2 bracket
 
-        BigDecimal totalDeduction = new BigDecimal("55.00");
-
-        Wallet fromWallet = new Wallet(fromId, new BigDecimal("100.00"), "JOD");
-        Wallet toWallet = new Wallet(toId, new BigDecimal("50.00"), "JOD");
+        Wallet fromWallet = new Wallet(fromId, new BigDecimal("10000.00"), "JOD");
+        Wallet toWallet = new Wallet(toId, new BigDecimal("0.00"), "JOD");
 
         when(walletRepository.findWalletbyUserId(fromId)).thenReturn(Optional.of(fromWallet));
         when(walletRepository.findWalletbyUserId(toId)).thenReturn(Optional.of(toWallet));
 
-        when(transferCharges.calculateDeduction(transferAmount)).thenReturn(totalDeduction);
-
         walletService.transferFunds(fromId, toId, transferAmount);
 
-        verify(walletRepository).updateBalance(fromWallet, new BigDecimal("45.00"));
-        verify(walletRepository).updateBalance(toWallet, new BigDecimal("100.00"));
+        verify(walletRepository).updateBalance(fromWallet, new BigDecimal("3995.00"));
+        verify(walletRepository).updateBalance(toWallet, new BigDecimal("6000.00"));
     }
 
     @Test
