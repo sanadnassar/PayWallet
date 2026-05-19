@@ -78,7 +78,7 @@ public class WalletCLI {
         System.out.print("Enter a password: ");
         String password = scanner.nextLine().trim();
 
-        User newUser = walletService.registerAccount(username, password, email);
+        User newUser = walletService.registerAccount(username, email, password);
         System.out.println("Registration successful! Your User ID is: " + newUser.getId());
     }
 

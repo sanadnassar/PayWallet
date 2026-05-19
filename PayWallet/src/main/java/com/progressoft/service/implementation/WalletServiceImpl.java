@@ -149,11 +149,6 @@ public class WalletServiceImpl implements WalletService {
         User user = userRepository.findUserByUsername(username)
                 .orElseThrow(UserNotFoundException::new);
 
-        System.out.println("[DEBUG] Database thinks the password is: " + user.getPasswordHash());
-        System.out.println("[DEBUG] Database thinks the email is: " + user.getEmail());
-        System.out.println("[DEBUG] You typed the password: " + password);
-
-
         if (!user.getPasswordHash().equals(password)) {
             throw new RuntimeException("Incorrect password");
         }
