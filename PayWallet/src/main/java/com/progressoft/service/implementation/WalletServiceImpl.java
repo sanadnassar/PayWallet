@@ -121,18 +121,19 @@ public class WalletServiceImpl implements WalletService {
 
     }
 
-    public User registerAccount(String username, String password, String email) {
+    public User registerAccount(String username, String email, String password) {
 
-        if (userRepository.findUserByUsername(username).isEmpty()) {
+        if (userRepository.findUserByUsername(username).isPresent()) {
             throw new RuntimeException("Username is not available!");
         }
 
-        User user = new User(username, password, email);
+        User user = new User(username, email, password);
         try {
             connection.setAutoCommit(false);
             userRepository.saveUser(user);
 
             Wallet wallet = new Wallet(user.getId(), BigDecimal.ZERO, "JOD");
+            walletRepository.saveWallet(wallet);
 
             connection.commit();
             return user;
@@ -147,6 +148,11 @@ public class WalletServiceImpl implements WalletService {
     public Long loginAccount(String username, String password) {
         User user = userRepository.findUserByUsername(username)
                 .orElseThrow(UserNotFoundException::new);
+
+        System.out.println("[DEBUG] Database thinks the password is: " + user.getPasswordHash());
+        System.out.println("[DEBUG] Database thinks the email is: " + user.getEmail());
+        System.out.println("[DEBUG] You typed the password: " + password);
+
 
         if (!user.getPasswordHash().equals(password)) {
             throw new RuntimeException("Incorrect password");
