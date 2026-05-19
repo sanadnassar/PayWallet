@@ -234,7 +234,7 @@ public class WalletServiceTest {
     }
 
     @Test
-    @DisplayName("Transfer (Tier 2: 5000 - 10000): Should apply 5 JOD fixed fee")
+    @DisplayName("Transfer: Should apply a fixed fee of 5 (amount between 5-10K")
     void givenTier2Transfer_whenTransferFunds_thenBalancesUpdateWithFixedFee() {
         Long fromId = 1L;
         Long toId = 2L;
