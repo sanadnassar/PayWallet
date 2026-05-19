@@ -29,24 +29,23 @@ public class WalletCLI {
             String choice = scanner.nextLine().trim();
 
             try {
-                if (choice.equals("1")) {
-                    register();
-                } else if (choice.equals("2")) {
-                    login();
-                } else if (choice.equals("3")) {
-                    deposit();
-                } else if (choice.equals("4")) {
-                    withdraw();
-                } else if (choice.equals("5")) {
-                    transfer();
-                } else if (choice.equals("6")) {
-                    viewHistory();
-                } else if (choice.equals("q") || choice.equals("Q")) {
-                    System.out.println("Thank you for using PayWallet. Goodbye!");
-                    running = false;
-                } else {
-                    System.out.println("Invalid choice. Please enter a number between 1 and 7.");
+                switch (choice) {
+                    case "1": register(); break;
+                    case "2": login(); break;
+                    case "3": deposit(); break;
+                    case "4": withdraw(); break;
+                    case "5": transfer(); break;
+                    case "6": viewHistory(); break;
+                    case "q":
+                    case "Q":
+                        System.out.println("Thank you for using PayWallet. Goodbye!");
+                        running = false;
+                        break;
+                    default:
+                        System.out.println("Invalid choice. Please enter a valid option!");
+                        break;
                 }
+
             } catch (Exception e) {
                 System.out.println("\n[ERROR] " + e.getMessage() + "\n");
             }
