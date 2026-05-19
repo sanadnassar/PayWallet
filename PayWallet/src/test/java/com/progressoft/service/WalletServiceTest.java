@@ -154,7 +154,6 @@ public class WalletServiceTest {
 
         walletService.transferFunds(fromId, toId, transferAmount);
 
-        // 100 - 25 = 75.00 (No fee applied)
         verify(walletRepository).updateBalance(fromWallet, new BigDecimal("75.00"));
         verify(walletRepository).updateBalance(toWallet, new BigDecimal("75.00"));
     }
