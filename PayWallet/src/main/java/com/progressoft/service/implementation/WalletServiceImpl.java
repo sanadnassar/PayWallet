@@ -18,6 +18,7 @@ import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import static com.progressoft.domain.TransactionStatus.COMPLETED;
@@ -145,13 +146,24 @@ public class WalletServiceImpl implements WalletService {
 
     public Long loginAccount(String username, String password) {
         User user = userRepository.findUserByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Invalid username or password"));
+                .orElseThrow(UserNotFoundException::new);
 
         if (!user.getPasswordHash().equals(password)) {
             throw new RuntimeException("Incorrect password");
         }
         return user.getId();
     }
+
+    public List<Transaction> transactionHistory(Long userId) {
+        Optional<Wallet> optionalWallet = walletRepository.findWalletbyUserId(userId);
+        if (optionalWallet.isEmpty()) {
+            throw new WalletNotFoundException();
+        }
+
+        Wallet wallet = optionalWallet.get();
+
+        return transactionRepository.walletTransactions(wallet);
+    };
 
 
     private void validateTransferRequest(Long fromId, Long toId, BigDecimal amount) {
