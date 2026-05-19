@@ -3,6 +3,7 @@ package com.progressoft.service.implementation;
 import com.progressoft.domain.Transaction;
 import com.progressoft.domain.TransactionStatus;
 import com.progressoft.domain.Wallet;
+import com.progressoft.domain.User;
 import com.progressoft.repository.WalletRepository;
 import com.progressoft.service.WalletService;
 
@@ -117,6 +118,39 @@ public class WalletServiceImpl implements WalletService {
         }
         return wallet.get().getBalance();
 
+    }
+
+    public User registerAccount(String username, String password, String email) {
+
+        if (userRepository.findUserByUsername(username).isEmpty()) {
+            throw new RuntimeException("Username is not available!");
+        }
+
+        User user = new User(username, password, email);
+        try {
+            connection.setAutoCommit(false);
+            userRepository.saveUser(user);
+
+            Wallet wallet = new Wallet(user.getId(), BigDecimal.ZERO, "JOD");
+
+            connection.commit();
+            return user;
+        } catch (SQLException e) {
+            rollbackQuietly();
+            throw new RuntimeException("Registration failed: " + e.getMessage(), e);
+        } finally {
+            restoreAutoCommit();
+        }
+    }
+
+    public Long loginAccount(String username, String password) {
+        User user = userRepository.findUserByUsername(username)
+                .orElseThrow(() -> new RuntimeException("Invalid username or password"));
+
+        if (!user.getPasswordHash().equals(password)) {
+            throw new RuntimeException("Incorrect password");
+        }
+        return user.getId();
     }
 
 
