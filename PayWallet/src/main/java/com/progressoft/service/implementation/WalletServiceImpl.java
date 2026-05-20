@@ -3,9 +3,13 @@ package com.progressoft.service.implementation;
 import com.progressoft.domain.Transaction;
 import com.progressoft.domain.TransactionStatus;
 import com.progressoft.domain.Wallet;
+import com.progressoft.domain.User;
 import com.progressoft.repository.WalletRepository;
 import com.progressoft.service.WalletService;
 
+import com.progressoft.service.charge.FixedFeeImpl;
+import com.progressoft.service.charge.NoChargeImpl;
+import com.progressoft.service.charge.PercentageFeeImpl;
 import com.progressoft.service.charge.TransferCharges;
 
 import com.progressoft.repository.UserRepository;
@@ -17,6 +21,7 @@ import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import static com.progressoft.domain.TransactionStatus.COMPLETED;
@@ -29,16 +34,15 @@ public class WalletServiceImpl implements WalletService {
     private final UserRepository userRepository;
     private final TransactionRepository transactionRepository;
     private final Connection connection;
+    private String currency = "JOD";
 
-    private final TransferCharges transferCharges;
 
     public WalletServiceImpl(WalletRepository walletRepository, UserRepository userRepository,
-                             TransactionRepository transactionRepository, Connection connection, TransferCharges transferCharges) {
+                             TransactionRepository transactionRepository, Connection connection) {
         this.walletRepository = walletRepository;
         this.userRepository = userRepository;
         this.transactionRepository = transactionRepository;
         this.connection = connection;
-        this.transferCharges = transferCharges;
     }
 
     @Override
@@ -119,6 +123,51 @@ public class WalletServiceImpl implements WalletService {
 
     }
 
+    public User registerAccount(String username, String email, String password) {
+
+        if (userRepository.findUserByUsername(username).isPresent()) {
+            throw new RuntimeException("Username is not available!");
+        }
+
+        User user = new User(username, email, password);
+        try {
+            connection.setAutoCommit(false);
+            userRepository.saveUser(user);
+
+            Wallet wallet = new Wallet(user.getId(), BigDecimal.ZERO, currency);
+            walletRepository.saveWallet(wallet);
+
+            connection.commit();
+            return user;
+        } catch (SQLException e) {
+            rollbackQuietly();
+            throw new RuntimeException("Registration failed: " + e.getMessage(), e);
+        } finally {
+            restoreAutoCommit();
+        }
+    }
+
+    public Long loginAccount(String username, String password) {
+        User user = userRepository.findUserByUsername(username)
+                .orElseThrow(UserNotFoundException::new);
+
+        if (!user.getPasswordHash().equals(password)) {
+            throw new RuntimeException("Incorrect password");
+        }
+        return user.getId();
+    }
+
+    public List<Transaction> transactionHistory(Long userId) {
+        Optional<Wallet> optionalWallet = walletRepository.findWalletbyUserId(userId);
+        if (optionalWallet.isEmpty()) {
+            throw new WalletNotFoundException();
+        }
+
+        Wallet wallet = optionalWallet.get();
+
+        return transactionRepository.walletTransactions(wallet);
+    };
+
 
     private void validateTransferRequest(Long fromId, Long toId, BigDecimal amount) {
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
@@ -133,7 +182,19 @@ public class WalletServiceImpl implements WalletService {
         Wallet fromWallet = getWalletOrThrow(fromId);
         Wallet toWallet = getWalletOrThrow(toId);
 
-        BigDecimal totalDeduction = transferCharges.calculateDeduction(amount);
+        BigDecimal totalDeduction;
+        TransferCharges charge;
+
+        if (amount.compareTo(new BigDecimal("5000")) < 0) {
+            charge = new NoChargeImpl();
+            totalDeduction = charge.calculateDeduction(amount);
+        } else if (amount.compareTo(new BigDecimal("10000")) <= 0) {
+            charge = new FixedFeeImpl(new BigDecimal("5"));
+            totalDeduction = charge.calculateDeduction(amount);
+        } else {
+            charge = new PercentageFeeImpl(new BigDecimal("0.023"));
+            totalDeduction = charge.calculateDeduction(amount);
+        }
 
         if (totalDeduction.compareTo(fromWallet.getBalance()) > 0) {
             throw new InsufficientFundsException();
