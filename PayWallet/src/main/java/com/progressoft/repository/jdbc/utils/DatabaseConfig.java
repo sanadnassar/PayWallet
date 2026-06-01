@@ -11,9 +11,9 @@ public class DatabaseConfig {
 
         ResourceBundle rd = ResourceBundle.getBundle("application");
 
-        String dbUrl = rd.getString("url") + rd.getString("dbname");
-        String dbUsername = rd.getString("username");
-        String dbPassword = rd.getString("password");
+        String dbUrl = rd.getString("db.url") + rd.getString("db.name");
+        String dbUsername = rd.getString("db.username");
+        String dbPassword = rd.getString("db.password");
 
 
         return DriverManager.getConnection(dbUrl, dbUsername, dbPassword);
