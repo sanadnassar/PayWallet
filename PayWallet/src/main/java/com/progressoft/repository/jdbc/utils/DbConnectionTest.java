@@ -1,5 +1,4 @@
 package com.progressoft.repository.jdbc.utils;
-
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.SQLException;

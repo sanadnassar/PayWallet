@@ -11,7 +11,7 @@ public class DatabaseConfig {
 
         ResourceBundle rd = ResourceBundle.getBundle("application");
 
-        String dbUrl = rd.getString("url");
+        String dbUrl = rd.getString("url") + rd.getString("dbname");
         String dbUsername = rd.getString("username");
         String dbPassword = rd.getString("password");
 
