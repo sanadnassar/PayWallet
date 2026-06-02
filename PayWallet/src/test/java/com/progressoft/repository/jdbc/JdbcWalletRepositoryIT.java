@@ -30,7 +30,7 @@ class JdbcWalletRepositoryIT extends JdbcRepositoryMockDb {
 
     @Test
     @DisplayName("Test 1: Save wallet and check auto-generated ID")
-    void saveWalletTest() {
+    void givenValidWallet_whenSaved_thenIdIsGenerated() {
         Wallet wallet = new Wallet(testUser.getId(), new BigDecimal("100.00"), "JOD");
 
         walletRepository.saveWallet(wallet);
@@ -41,7 +41,7 @@ class JdbcWalletRepositoryIT extends JdbcRepositoryMockDb {
 
     @Test
     @DisplayName("Test 2: Retrieve wallet by user ID")
-    void findWalletbyUserIdTest() {
+    void givenExistingWallet_whenFetchedByUserId_thenReturnsMatchingWallet() {
         Wallet wallet = new Wallet(testUser.getId(), new BigDecimal("250.00"), "JOD");
         walletRepository.saveWallet(wallet);
 
@@ -56,7 +56,7 @@ class JdbcWalletRepositoryIT extends JdbcRepositoryMockDb {
 
     @Test
     @DisplayName("Test 3: Update wallet balance")
-    void updateBalanceTest() {
+    void givenExistingWallet_whenBalanceIsUpdated_thenBalanceReflectsChanges() {
         Wallet wallet = new Wallet(testUser.getId(), new BigDecimal("50.00"), "JOD");
         walletRepository.saveWallet(wallet);
 

@@ -35,7 +35,7 @@ class JdbcTransactionRepositoryIT extends JdbcRepositoryMockDb {
 
     @Test
     @DisplayName("Test 1: Save transaction and check auto-generated ID")
-    void saveTransactionTest() {
+    void givenValidTransaction_whenSaved_thenIdIsGenerated() {
         Transaction transaction = Transaction.builder()
                 .fromWalletId(sourceWallet.getId())
                 .toWalletId(targetWallet.getId())
@@ -53,7 +53,7 @@ class JdbcTransactionRepositoryIT extends JdbcRepositoryMockDb {
 
     @Test
     @DisplayName("Test 2: Retrieve user transactions for a specific wallet")
-    void walletTransactionsTest() {
+    void givenWalletWithTransactions_whenFetched_thenReturnsAllMatchingTransactions() {
         Transaction t1 = Transaction.builder()
                 .fromWalletId(sourceWallet.getId())
                 .toWalletId(targetWallet.getId())
