@@ -2,11 +2,11 @@ services:
   db:
     image: postgres:15
     environment:
-      POSTGRES_USER: ${username}
-      POSTGRES_PASSWORD: ${password}
-      POSTGRES_DB: ${dbname}
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_DB: postgres
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${username} -d ${dbname}"]
+      test: ["CMD-SHELL", "pg_isready -U myuser -d postgres"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -17,8 +17,8 @@ services:
       db:
         condition: service_healthy
     environment:
-      DB_URL: jdbc:postgresql://db:5432/${dbname}
-      DB_USER: ${username}
-      DB_PASSWORD: ${password}
+      DB_URL: jdbc:postgresql://db:5432/postgres
+      DB_USER: myuser
+      DB_PASSWORD: mypassword
     stdin_open: true
     tty: true
