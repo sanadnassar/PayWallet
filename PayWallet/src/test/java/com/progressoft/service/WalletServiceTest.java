@@ -1,6 +1,7 @@
 package com.progressoft.service;
 
 import com.progressoft.domain.Transaction;
+import com.progressoft.domain.User;
 import com.progressoft.domain.Wallet;
 import com.progressoft.repository.TransactionRepository;
 import com.progressoft.repository.UserRepository;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import java.sql.Connection;
 
 import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -178,6 +180,18 @@ public class WalletServiceTest {
     }
 
     @Test
+    @DisplayName("Deposit: Throw exception when wallet is missing")
+    void givenNonExistentWallet_whenDepositFunds_thenThrowsWalletNotFoundException() {
+        Long invalidWalletId = 99L;
+        BigDecimal amount = new BigDecimal("100.00");
+        when(walletRepository.findWalletbyUserId(invalidWalletId)).thenReturn(Optional.empty());
+
+        assertThrows(WalletNotFoundException.class, () -> {
+            walletService.depositFunds(invalidWalletId, amount);
+        });
+    }
+
+    @Test
     @DisplayName("Transfer: Should throw Exception when balance covers amount but NOT the fee")
     void givenBalanceSufficientForAmountButNotFee_whenTransferFunds_thenThrowsInsufficientFundsException() {
         Long fromId = 1L;
@@ -259,5 +273,58 @@ public class WalletServiceTest {
         assertThrows(WalletNotFoundException.class, () -> {
             walletService.getBalance(99L);
         });
+    }
+
+    @Test
+    @DisplayName("Register: Throw exception when username is already taken")
+    void givenExistingUsername_whenRegisterAccount_thenThrowsRuntimeException() {
+        String duplicateUsername = "takenUser";
+        User mockUser = new User(duplicateUsername, "dummy@email.com", "pass");
+        when(userRepository.findUserByUsername(duplicateUsername)).thenReturn(Optional.of(mockUser));
+
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            walletService.registerAccount(duplicateUsername, "new@email.com", "pass");
+        });
+        assertEquals("Username is not available!", exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("History: Throw exception when wallet is missing")
+    void givenUserWithNoWallet_whenTransactionHistory_thenThrowsWalletNotFoundException() {
+        Long userId = 1L;
+        when(walletRepository.findWalletbyUserId(userId)).thenReturn(Optional.empty());
+
+        assertThrows(WalletNotFoundException.class, () -> {
+            walletService.transactionHistory(userId);
+        });
+    }
+
+    @Test
+    @DisplayName("Register: Rollback transaction on database crash")
+    void givenDatabaseError_whenRegisterAccount_thenRollsBackAndThrowsException() throws Exception {
+
+        String username = "newUser";
+        when(userRepository.findUserByUsername(username)).thenReturn(Optional.empty());
+        doThrow(new SQLException("Mock Database Failure")).when(connection).setAutoCommit(false);
+
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            walletService.registerAccount(username, "email@test.com", "pass");
+        });
+        assertTrue(exception.getMessage().contains("Registration failed"));
+    }
+
+    @Test
+    @DisplayName("Login: Return user ID on successful login")
+    void givenValidCredentials_whenLoginAccount_thenReturnsUserId() {
+
+        String username = "sanad";
+        String password = "mySecretPassword";
+        User mockUser = new User(username, "sanad@email.com", password);
+
+        when(userRepository.findUserByUsername(username)).thenReturn(Optional.of(mockUser));
+
+        Long resultId = walletService.loginAccount(username, password);
+
+        assertEquals(mockUser.getId(), resultId);
     }
 }
