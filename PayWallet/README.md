@@ -13,12 +13,12 @@ Prerequisites to run PayWallet:
     1. Java Development Kit (JDK) 11
     2. Docker & Docker Compose
     3. Apache Maven
+    4. Make utility
 
 
 Steps to run the application using Docker Compose Up:
-    1. Open terminal at the project's root directory and run "mvn clean package"
-    2. After running step 1 run this command "docker compose up -d --build"
-    3. After the command executes run "docker attach paywallet-app-1" and press Enter
+    1. Go to the project's root directory and run "make up"
+    2. After step 1 is done run "make attach" and press Enter
     
 
 Steps to run the application locally:
@@ -29,6 +29,6 @@ Steps to run the application locally:
 
 
 How to run all the tests:
-    1. Run this command in the project's root directory "mvn test"
+    1. Run this command in the project's root directory "make test"
 
 Data is maintained and stored in PostgreSQL.
