@@ -13,6 +13,8 @@ services:
 
   app:
     build: .
+    stdin_open: true
+    tty: true
     depends_on:
       db:
         condition: service_healthy
@@ -20,5 +22,3 @@ services:
       DB_URL: jdbc:postgresql://db:5432/postgres
       DB_USER: myuser
       DB_PASSWORD: mypassword
-    stdin_open: true
-    tty: true
