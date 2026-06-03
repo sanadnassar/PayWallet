@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
-// 1. Extend the Mock DB class to get the H2 connection and schema automatically
 class JdbcUserRepositoryIT extends JdbcRepositoryMockDb {
 
     private UserRepository userRepository;
@@ -22,7 +21,7 @@ class JdbcUserRepositoryIT extends JdbcRepositoryMockDb {
 
     @Test
     @DisplayName("Test 1: Save user and check auto-generated ID")
-    void saveUserTest() {
+    void givenValidUser_whenSaved_thenIdIsGenerated() {
         User user = new User(username, "test@progressoft.com", "pass");
 
         userRepository.saveUser(user);
@@ -33,7 +32,7 @@ class JdbcUserRepositoryIT extends JdbcRepositoryMockDb {
 
     @Test
     @DisplayName("Test 2: Retrieve user by ID")
-    void findUserByIdTest() {
+    void givenExistingUser_whenFetchedById_thenReturnsMatchingUser() {
         User user = new User(username, "test@progressoft.com", "pass");
         userRepository.saveUser(user);
 
@@ -50,7 +49,7 @@ class JdbcUserRepositoryIT extends JdbcRepositoryMockDb {
 
     @Test
     @DisplayName("Test 3: Retrieve user by Username")
-    void findUserByUsernameTest() {
+    void givenExistingUser_whenFetchedByUsername_thenReturnsMatchingUser() {
         User user = new User(username, "test@progressoft.com", "pass");
         userRepository.saveUser(user);
 
